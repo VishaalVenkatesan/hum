@@ -19,6 +19,8 @@ struct HumApp: App {
                 .environment(app.network)
                 .environment(app.clipboard)
                 .environment(app.timer)
+                .environment(app.windows)
+                .environment(app.agenda)
         } label: {
             MenuBarLabel()
                 .environment(app)

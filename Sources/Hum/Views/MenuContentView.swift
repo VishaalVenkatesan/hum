@@ -4,6 +4,7 @@ enum AppTab: String, CaseIterable, Identifiable {
     case sonos
     case claude
     case tools
+    case agenda
     case settings
 
     var id: String { rawValue }
@@ -13,6 +14,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .sonos: "Sonos"
         case .claude: "Claude"
         case .tools: "Tools"
+        case .agenda: "Agenda"
         case .settings: "Set"
         }
     }
@@ -30,6 +32,7 @@ struct MenuContentView: View {
                 case .sonos: SonosPage()
                 case .claude: ClaudePage()
                 case .tools: ToolsPage()
+                case .agenda: AgendaPage()
                 case .settings: SettingsPage()
                 }
             }

@@ -18,6 +18,8 @@ final class AppController {
     let network = NetworkInfo()
     let clipboard = ClipboardHistory()
     let timer = FocusTimer()
+    let windows = WindowPlacer()
+    let agenda = AgendaStore()
     private(set) var micMutedFrom: Int?
     private(set) var lastPickedColor: String?
 
@@ -48,6 +50,9 @@ final class AppController {
         claudeAlerts.start()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         clipboard.start()
+        windows.start()
+        agenda.present = { [weak self] toast in self?.toasts.show(toast) }
+        agenda.start()
     }
 
     func setHotKeys(enabled: Bool) {
