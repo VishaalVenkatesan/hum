@@ -17,10 +17,10 @@ struct HeroScrubber: View {
                 GeometryReader { proxy in
                     let width = proxy.size.width
                     ZStack(alignment: .leading) {
-                        Capsule().fill(.white.opacity(0.22))
-                        Capsule().fill(.white.opacity(0.9)).frame(width: width * fraction)
+                        Rectangle().fill(Brutal.line)
+                        Rectangle().fill(Brutal.accent).frame(width: width * fraction)
                         if let hoverFraction {
-                            Capsule().fill(.white.opacity(0.3)).frame(width: width * hoverFraction)
+                            Rectangle().fill(Brutal.ink.opacity(0.35)).frame(width: width * hoverFraction)
                         }
                     }
                     .frame(height: hoverFraction == nil ? 4 : 7)
@@ -44,8 +44,8 @@ struct HeroScrubber: View {
                     Spacer()
                     Text("-" + TimeFormat.clock(max(duration - position, 0)))
                 }
-                .font(.system(size: 10, weight: .medium).monospacedDigit())
-                .opacity(0.6)
+                .font(Brutal.mono(10))
+                .foregroundStyle(Brutal.dim)
             }
         }
     }

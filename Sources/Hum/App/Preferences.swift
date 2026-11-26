@@ -4,6 +4,13 @@ enum Preferences {
     static let mediaKeysEnabled = "mediaKeysEnabled"
     static let showLyrics = "showLyrics"
     static let callBehavior = "callBehavior"
+    static let lastTab = "lastTab"
+    static let lastToolsTab = "lastToolsTab"
+    static let clipboardHistory = "clipboardHistory"
+    static let claudeSound = "claudeSound"
+    static let claudeQuietThreshold = "claudeQuietThreshold"
+    static let claudeBanners = "claudeBanners"
+    static let claudeSoundPack = "claudeSoundPack"
 }
 
 enum CallBehavior: String, CaseIterable, Identifiable {
@@ -18,6 +25,14 @@ enum CallBehavior: String, CaseIterable, Identifiable {
         case .off: "Do Nothing"
         case .lower: "Lower Music"
         case .pause: "Pause Music"
+        }
+    }
+
+    var shortTitle: String {
+        switch self {
+        case .off: "Nothing"
+        case .lower: "Lower"
+        case .pause: "Pause"
         }
     }
 }

@@ -35,13 +35,20 @@ struct SleepTimerMenu: View {
     private var label: some View {
         if let endDate {
             HStack(spacing: 4) {
-                Image(systemName: "moon.zzz.fill")
+                Text("SLEEP")
                 Text(timerInterval: Date()...max(endDate, Date()), countsDown: true)
-                    .monospacedDigit()
             }
-            .foregroundStyle(.indigo)
+            .font(Brutal.label(11))
+            .foregroundStyle(Brutal.background)
+            .padding(.horizontal, 10)
+            .frame(minHeight: 28)
+            .background(Brutal.accent)
         } else {
-            Image(systemName: "moon.zzz")
+            Text("SLEEP")
+                .font(Brutal.label(11))
+                .padding(.horizontal, 10)
+                .frame(minHeight: 28)
+                .overlay(Rectangle().strokeBorder(Brutal.ink, lineWidth: Brutal.border))
         }
     }
 }

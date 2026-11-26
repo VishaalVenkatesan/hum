@@ -7,6 +7,24 @@ struct HotKey {
 
     static let modifiers = UInt32(controlKey | optionKey)
     static let modifierSymbols = "⌃⌥"
+
+    var keyLabel: String {
+        switch keyCode {
+        case kVK_UpArrow: "↑"
+        case kVK_DownArrow: "↓"
+        case kVK_RightArrow: "→"
+        case kVK_LeftArrow: "←"
+        case kVK_Space: "Space"
+        case kVK_ANSI_M: "M"
+        case kVK_ANSI_D: "D"
+        case kVK_ANSI_N: "N"
+        case kVK_ANSI_A: "A"
+        case kVK_ANSI_C: "C"
+        case kVK_ANSI_K: "K"
+        case kVK_ANSI_L: "L"
+        default: "?"
+        }
+    }
 }
 
 @MainActor

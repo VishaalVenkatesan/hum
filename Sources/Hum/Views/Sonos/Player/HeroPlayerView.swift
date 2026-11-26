@@ -18,7 +18,7 @@ struct HeroPlayerView: View {
                 Spacer()
                 SourceBadge(source: nowPlaying.source)
                 EqualizerBars(isAnimating: nowPlaying.state.isPlaying, barCount: 4)
-                    .opacity(nowPlaying.state.isPlaying ? 0.9 : 0.35)
+                    .foregroundStyle(nowPlaying.state.isPlaying ? Brutal.accent : Brutal.dim)
             }
 
             HStack(spacing: 14) {
@@ -38,16 +38,10 @@ struct HeroPlayerView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .padding(16)
-        .foregroundStyle(.white)
-        .background { Backdrop(image: art?.image, tint: art?.tint) }
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(.white.opacity(0.08))
-        }
-        .environment(\.colorScheme, .dark)
-        .animation(.spring(duration: 0.45, bounce: 0.2), value: showLyrics)
+        .padding(14)
+        .foregroundStyle(Brutal.ink)
+        .brutalBox()
+        .animation(.easeOut(duration: 0.2), value: showLyrics)
         .task(id: nowPlaying.artURL) { await artwork.load(nowPlaying.artURL) }
         .task(id: lyricsTaskID) {
             guard showLyrics else { return }
@@ -63,16 +57,16 @@ private struct TrackInfo: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(nowPlaying.title ?? "Nothing playing")
-                .font(.system(size: 15, weight: .bold))
+                .font(Brutal.mono(15, .bold))
                 .lineLimit(2)
             Text(nowPlaying.artist ?? fallback)
-                .font(.system(size: 13, weight: .medium))
-                .opacity(0.75)
+                .font(Brutal.mono(12))
+                .foregroundStyle(Brutal.ink.opacity(0.8))
                 .lineLimit(1)
             if let album = nowPlaying.album {
                 Text(album)
-                    .font(.system(size: 11))
-                    .opacity(0.5)
+                    .font(Brutal.mono(10))
+                    .foregroundStyle(Brutal.dim)
                     .lineLimit(1)
             }
         }
@@ -100,7 +94,7 @@ private struct ArtTile: View {
                     .font(.system(size: 26, weight: .medium))
                     .opacity(0.6)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.white.opacity(0.1))
+                    .background(Brutal.background)
             }
         }
         .frame(width: 76, height: 76)
@@ -114,42 +108,13 @@ private struct ArtTile: View {
                 .transition(.opacity)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .shadow(color: .black.opacity(0.35), radius: isPlaying ? 10 : 4, y: isPlaying ? 6 : 2)
-        .scaleEffect(isPlaying ? 1 : 0.9)
-        .animation(.spring(duration: 0.5, bounce: 0.35), value: isPlaying)
+        .clipped()
+        .overlay(Rectangle().strokeBorder(isPlaying ? Brutal.accent : Brutal.line, lineWidth: Brutal.border))
         .animation(.easeOut(duration: 0.15), value: isHovering)
         .onHover { isHovering = $0 }
         .onTapGesture {
             if let openURL { NSWorkspace.shared.open(openURL) }
         }
         .help(openURL == nil ? "" : "Open in Spotify")
-    }
-}
-
-private struct Backdrop: View {
-    let image: NSImage?
-    let tint: Color?
-
-    var body: some View {
-        ZStack {
-            if let image {
-                Image(nsImage: image)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .scaleEffect(1.6)
-                    .blur(radius: 45, opaque: true)
-                    .saturation(1.5)
-                    .transition(.opacity)
-            } else {
-                LinearGradient(
-                    colors: [tint ?? Color(white: 0.28), Color(white: 0.12)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            }
-            LinearGradient(colors: [.black.opacity(0.1), .black.opacity(0.5)], startPoint: .top, endPoint: .bottom)
-        }
-        .animation(.easeInOut(duration: 0.6), value: image)
     }
 }

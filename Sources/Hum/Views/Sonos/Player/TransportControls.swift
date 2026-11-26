@@ -29,11 +29,10 @@ struct TransportRow: View {
             Button { store.togglePlayback(group) } label: {
                 Image(systemName: nowPlaying.state.isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(.black)
+                    .foregroundStyle(Brutal.background)
                     .contentTransition(.symbolEffect(.replace))
-                    .frame(width: 46, height: 46)
-                    .background(Circle().fill(.white))
-                    .shadow(color: .black.opacity(0.25), radius: 6, y: 3)
+                    .frame(width: 52, height: 40)
+                    .background(Brutal.accent)
             }
             .padding(.horizontal, 10)
 
@@ -77,12 +76,13 @@ private struct ModeButton: View {
                 .font(.system(size: 13, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 30, height: 30)
-                .background(Circle().fill(.white.opacity(isOn && isEnabled ? 0.22 : 0)))
-                .opacity(isEnabled ? (isOn ? 1 : 0.6) : 0.25)
+                .foregroundStyle(isOn && isEnabled ? Brutal.background : Brutal.ink)
+                .background(isOn && isEnabled ? Brutal.ink : .clear)
+                .overlay(Rectangle().strokeBorder(Brutal.line, lineWidth: Brutal.hairline))
+                .opacity(isEnabled ? (isOn ? 1 : 0.7) : 0.25)
         }
         .disabled(!isEnabled)
         .help(help)
-        .animation(.spring(duration: 0.25), value: isOn)
     }
 }
 
@@ -136,10 +136,11 @@ struct SourceBadge: View {
                 }
                 Text(title)
             }
-            .font(.system(size: 10, weight: .semibold))
-            .padding(.horizontal, 7)
+            .font(Brutal.label(9))
+            .textCase(.uppercase)
+            .padding(.horizontal, 6)
             .padding(.vertical, 3)
-            .background(.white.opacity(0.12), in: Capsule())
+            .overlay(Rectangle().strokeBorder(Brutal.line, lineWidth: Brutal.hairline))
             .transition(.opacity.combined(with: .scale(scale: 0.9)))
         }
     }
@@ -155,11 +156,11 @@ private struct QualityBadge: View {
                     .font(.system(size: 8, weight: .heavy))
                     .padding(.horizontal, 4)
                     .padding(.vertical, 1)
-                    .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 3))
-                    .foregroundStyle(.black)
+                    .background(Brutal.accent)
+                    .foregroundStyle(Brutal.background)
             }
             Text(quality.label)
-                .font(.system(size: 10, weight: .medium).monospacedDigit())
+                .font(Brutal.mono(10))
                 .opacity(0.6)
         }
         .help(quality.isHiRes ? "High-resolution audio" : "CD-quality audio")

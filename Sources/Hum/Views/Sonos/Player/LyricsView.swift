@@ -33,7 +33,7 @@ struct LyricsView: View {
         }
         .frame(minHeight: 100)
         .padding(12)
-        .background(.black.opacity(0.18), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .brutalBox(fill: Brutal.background)
     }
 
     private func currentIndex(in lines: [LyricLine], at position: TimeInterval) -> Int {
@@ -56,9 +56,9 @@ private struct SyncedLyrics: View {
             ForEach(visible, id: \.offset) { item in
                 let isCurrent = item.offset == index
                 Text(item.line.text.isEmpty ? "♪" : item.line.text)
-                    .font(.system(size: isCurrent ? 16 : 13, weight: isCurrent ? .bold : .semibold))
+                    .font(Brutal.mono(isCurrent ? 15 : 12, isCurrent ? .bold : .medium))
+                    .foregroundStyle(isCurrent ? Brutal.accent : Brutal.ink)
                     .opacity(isCurrent ? 1 : item.offset < index ? 0.3 : 0.45)
-                    .blur(radius: isCurrent ? 0 : 0.4)
                     .lineLimit(2)
                     .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .move(edge: .top).combined(with: .opacity)))
             }

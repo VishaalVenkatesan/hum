@@ -80,13 +80,15 @@ private struct HUDView: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: model.symbol)
-                .font(.system(size: 64, weight: .medium))
+                .font(.system(size: 56, weight: .bold))
+                .foregroundStyle(Brutal.accent)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(height: 80)
 
             if let title = model.title {
                 Text(title)
-                    .font(.callout.weight(.medium))
+                    .font(Brutal.label(12))
+                    .textCase(.uppercase)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
             }
@@ -95,10 +97,10 @@ private struct HUDView: View {
                 LevelPips(level: level)
             }
         }
-        .foregroundStyle(.primary)
+        .foregroundStyle(Brutal.ink)
         .padding(20)
         .frame(width: 200, height: 200)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22))
+        .brutalBox(fill: Brutal.background, stroke: Brutal.ink)
         .frame(width: 220, height: 220)
     }
 }
@@ -111,8 +113,8 @@ private struct LevelPips: View {
         let lit = Int((Double(level) / 100 * Double(Self.count)).rounded())
         HStack(spacing: 2) {
             ForEach(0..<Self.count, id: \.self) { index in
-                RoundedRectangle(cornerRadius: 1)
-                    .fill(index < lit ? AnyShapeStyle(.primary) : AnyShapeStyle(.quaternary))
+                Rectangle()
+                    .fill(index < lit ? Brutal.accent : Brutal.line)
                     .frame(width: 7, height: 6)
             }
         }

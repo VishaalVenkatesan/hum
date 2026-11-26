@@ -22,8 +22,22 @@ struct MenuBarLabel: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: store.anyPlaying ? "hifispeaker.2.fill" : "hifispeaker.2")
+            if let endsAt = app.timer.endsAt {
+                Text(timerInterval: Date()...max(endsAt, Date()), countsDown: true)
+                    .monospacedDigit()
+            }
+            if app.micMutedFrom != nil {
+                Image(systemName: "mic.slash.fill")
+            }
+            if app.keepAwake.isActive {
+                Image(systemName: "cup.and.saucer.fill")
+            }
             if let trackText {
                 Text(trackText)
+            }
+            if app.claudeAlerts.board.waitingCount > 0 {
+                Text("◼ \(app.claudeAlerts.board.waitingCount)")
+                    .monospacedDigit()
             }
         }
         .task { app.start() }

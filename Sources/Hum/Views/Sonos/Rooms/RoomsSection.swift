@@ -6,17 +6,12 @@ struct RoomsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Rooms")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .textCase(.uppercase)
-                Spacer()
+                BrutalHeader(title: "Rooms")
                 GroupingMenu()
             }
-            .padding(.horizontal, 4)
 
             if store.allMembers.count > 1 {
-                PillSlider(
+                LevelSlider(
                     title: "All Rooms",
                     level: store.averageVolume,
                     muted: store.isMuted(store.allMembers),
@@ -42,7 +37,7 @@ private struct RoomRow: View {
     var body: some View {
         VStack(spacing: 6) {
             HStack(spacing: 6) {
-                PillSlider(
+                LevelSlider(
                     title: group.name,
                     level: store.groupVolume(group),
                     muted: store.isMuted(group.members),
@@ -57,11 +52,11 @@ private struct RoomRow: View {
                 )
                 .overlay(alignment: .topTrailing) {
                     if store.isPlaying(group) {
-                        Circle()
-                            .fill(.green)
-                            .frame(width: 7, height: 7)
-                            .overlay(Circle().strokeBorder(Color(nsColor: .windowBackgroundColor), lineWidth: 1.5))
-                            .offset(x: 1, y: -1)
+                        Rectangle()
+                            .fill(Brutal.accent)
+                            .frame(width: 8, height: 8)
+                            .overlay(Rectangle().strokeBorder(Brutal.background, lineWidth: 2))
+                            .offset(x: 2, y: -2)
                             .transition(.scale)
                     }
                 }
@@ -77,13 +72,12 @@ private struct RoomRow: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(PressableStyle())
-                    .foregroundStyle(.secondary)
                 }
             }
 
             if isGrouped && expanded {
                 ForEach(group.members) { member in
-                    PillSlider(
+                    LevelSlider(
                         title: member.name,
                         level: store.volumes[member.id]?.level ?? 0,
                         muted: store.volumes[member.id]?.muted ?? false,
@@ -120,7 +114,7 @@ private struct GroupingMenu: View {
         } label: {
             Image(systemName: "rectangle.3.group")
                 .font(.system(size: 12))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Brutal.dim)
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)

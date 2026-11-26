@@ -17,6 +17,8 @@ A native macOS menu bar controller for Sonos speakers. Hum finds the speakers on
 - **Sound and speaker settings:** bass, treble, loudness, crossfade, the status light and the touch-control lock, plus each speaker's model and firmware version.
 - **Sleep timer:** runs on the speaker itself, so it keeps working if the Mac sleeps. While the Mac is awake, Hum also fades the music out over the final 30 seconds.
 - **Global shortcuts:** control volume and playback from any app, with an on-screen indicator.
+- **Display swap:** one shortcut turns off mirroring and makes the laptop the main display with the monitor extended, or swaps back. Handy when a monitor's input is switched to another computer.
+- **Clear notifications:** dismiss every notification on screen at once, such as a pile of "Disk Not Ejected Properly" warnings. Needs Accessibility permission the first time you use it.
 
 ## Requirements
 
@@ -104,6 +106,8 @@ These work from any app:
 | `⌃⌥←` | Previous track |
 | `⌃⌥→` | Next track |
 | `⌃⌥M` | Mute |
+| `⌃⌥D` | Swap main display between the laptop and the monitor |
+| `⌃⌥N` | Clear all notifications |
 
 The keyboard's media keys and the Now Playing widget in Control Center also control the active room.
 
@@ -117,6 +121,8 @@ Click the gear icon in the menu to change:
 | Media Keys & Control Center | Lets the media keys and Control Center control your speakers. |
 | When I'm on a Call | Lower music, pause music or do nothing while a microphone is in use. |
 | Open at Login | Starts Hum automatically when you log in. |
+| Swap Main Display | Same as `⌃⌥D`. |
+| Clear Notifications | Same as `⌃⌥N`. |
 | Keyboard Shortcuts | Turns the global shortcuts on or off. |
 
 ## Troubleshooting
@@ -158,6 +164,8 @@ Hum talks to the speakers directly over the local network using UPnP, with no th
 | `SpeakerStore` | Observable app state. Polls every 3 seconds and debounces volume changes. |
 | `NowPlayingBridge` | Integrates with `MPNowPlayingInfoCenter` and `MPRemoteCommandCenter`. |
 | `CallMonitor` | Uses Core Audio to detect whether any input device is running. |
+| `DisplayArranger` | Unmirrors displays and moves the main display with Core Graphics display configuration. |
+| `NotificationCleaner` | Closes notifications by scripting Notification Center through System Events. |
 | `HotKeyCenter` | Global shortcuts via Carbon `RegisterEventHotKey`, so no Accessibility permission is needed. |
 
 The UI is built with SwiftUI's `MenuBarExtra` and the Observation framework.

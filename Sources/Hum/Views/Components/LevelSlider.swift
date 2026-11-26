@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct PillSlider: View {
+struct LevelSlider: View {
     let title: String
     let level: Int
     let muted: Bool
@@ -23,24 +23,22 @@ struct PillSlider: View {
 
             ZStack(alignment: .leading) {
                 Rectangle()
-                    .fill(Color.primary.opacity(isHovering ? 0.11 : 0.08))
+                    .fill(isHovering ? Brutal.line : Brutal.surface)
                 Rectangle()
-                    .fill(Color.primary.opacity(muted ? 0.25 : 0.92))
+                    .fill(muted ? Brutal.dim : Brutal.accent)
                     .frame(width: fillWidth)
-                label(color: .primary)
-                label(color: Color(nsColor: .windowBackgroundColor))
+                label(color: Brutal.ink)
+                label(color: Brutal.background)
                     .mask(alignment: .leading) {
                         Rectangle().frame(width: fillWidth)
                     }
             }
-            .clipShape(RoundedRectangle(cornerRadius: height / 2, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+            .overlay(Rectangle().strokeBorder(Brutal.line, lineWidth: Brutal.border))
+            .contentShape(Rectangle())
             .gesture(drag(width: width))
             .onHover { isHovering = $0 }
         }
         .frame(height: height)
-        .scaleEffect(isDragging ? 1.015 : 1)
-        .animation(.spring(duration: 0.25, bounce: 0.3), value: isDragging)
         .animation(.easeOut(duration: 0.12), value: fraction)
         .accessibilityElement()
         .accessibilityLabel(title)
@@ -60,13 +58,13 @@ struct PillSlider: View {
                 .frame(width: 18)
                 .contentTransition(.symbolEffect(.replace))
             Text(title)
+                .textCase(.uppercase)
                 .lineLimit(1)
             Spacer(minLength: 4)
-            Text(muted ? "Muted" : "\(level)")
-                .monospacedDigit()
-                .opacity(0.8)
+            Text(muted ? "MUTE" : String(format: "%03d", level))
+
         }
-        .font(.system(size: height > 30 ? 12 : 11, weight: .semibold))
+        .font(Brutal.label(height > 30 ? 11 : 10))
         .padding(.horizontal, 12)
         .foregroundStyle(color)
     }

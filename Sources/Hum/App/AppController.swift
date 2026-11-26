@@ -1,4 +1,5 @@
 import Carbon.HIToolbox
+import UserNotifications
 import Observation
 
 @MainActor
@@ -9,8 +10,19 @@ final class AppController {
     let sleepTimer = SleepTimer()
     let lyrics = LyricsService()
     let callMonitor = CallMonitor()
+    let claudeAlerts = ClaudeAlertCenter()
+    let keepAwake = KeepAwake()
+    let ports = PortScanner()
+    let system = SystemToggles()
+    let stats = SystemStats()
+    let network = NetworkInfo()
+    let clipboard = ClipboardHistory()
+    let timer = FocusTimer()
+    private(set) var micMutedFrom: Int?
+    private(set) var lastPickedColor: String?
 
     @ObservationIgnored private let hud = HUDController()
+    @ObservationIgnored private let toasts = ToastController()
     @ObservationIgnored private let nowPlayingBridge = NowPlayingBridge()
     @ObservationIgnored private var didStart = false
     @ObservationIgnored private var callSnapshot: CallSnapshot?
@@ -29,6 +41,13 @@ final class AppController {
         didStart = true
         store.startPolling()
         callMonitor.start()
+        claudeAlerts.present = { [weak self] toast in self?.toasts.show(toast) }
+        timer.onFinish = { [weak self] label in
+            self?.toasts.show(Toast(tag: "TIMER", title: "Time's up", body: label, tone: .info, lifetime: .seconds(20), action: nil))
+        }
+        claudeAlerts.start()
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        clipboard.start()
     }
 
     func setHotKeys(enabled: Bool) {
@@ -107,8 +126,71 @@ final class AppController {
             HotKey(keyCode: kVK_Space, label: "Play / pause") { [weak self] in self?.togglePlayback() },
             HotKey(keyCode: kVK_RightArrow, label: "Next track") { [weak self] in self?.skip(forward: true) },
             HotKey(keyCode: kVK_LeftArrow, label: "Previous track") { [weak self] in self?.skip(forward: false) },
-            HotKey(keyCode: kVK_ANSI_M, label: "Mute all") { [weak self] in self?.toggleMuteAll() }
+            HotKey(keyCode: kVK_ANSI_M, label: "Mute all") { [weak self] in self?.toggleMuteAll() },
+            HotKey(keyCode: kVK_ANSI_D, label: "Swap main display") { [weak self] in self?.toggleMainDisplay() },
+            HotKey(keyCode: kVK_ANSI_N, label: "Clear notifications") { [weak self] in self?.clearNotifications() },
+            HotKey(keyCode: kVK_ANSI_A, label: "Keep awake on / off") { [weak self] in self?.toggleKeepAwake() },
+            HotKey(keyCode: kVK_ANSI_C, label: "Pick a color") { [weak self] in self?.pickColor() },
+            HotKey(keyCode: kVK_ANSI_K, label: "Mute microphone") { [weak self] in self?.toggleMic() },
+            HotKey(keyCode: kVK_ANSI_L, label: "Lock screen") { Task { await QuickCommands.lockScreen() } }
         ]
+    }
+
+    func toggleMainDisplay() {
+        switch DisplayArranger.toggleMainDisplay() {
+        case .laptopMain: hud.show(symbol: "laptopcomputer", title: "Laptop is the main display")
+        case .externalMain: hud.show(symbol: "display", title: "Monitor is the main display")
+        case .singleDisplay: hud.show(symbol: "display.trianglebadge.exclamationmark", title: "Only one display connected")
+        case .failed: hud.show(symbol: "exclamationmark.triangle.fill", title: "Couldn't change displays")
+        }
+    }
+
+    func toggleKeepAwake() {
+        keepAwake.apply(keepAwake.isActive ? .off : .indefinitely)
+        hud.show(symbol: keepAwake.isActive ? "cup.and.saucer.fill" : "moon.zzz.fill", title: keepAwake.isActive ? "Staying awake" : "Sleep allowed again")
+    }
+
+    func pickColor() {
+        Task {
+            guard let hex = await ColorPicker.pick() else { return }
+            lastPickedColor = hex
+            hud.show(symbol: "eyedropper.full", title: "\(hex) copied")
+        }
+    }
+
+    func toggleMic() {
+        Task {
+            if let previous = micMutedFrom {
+                await QuickCommands.setInputVolume(previous)
+                micMutedFrom = nil
+                hud.show(symbol: "mic.fill", title: "Microphone on")
+            } else {
+                micMutedFrom = await QuickCommands.inputVolume() ?? 75
+                await QuickCommands.setInputVolume(0)
+                hud.show(symbol: "mic.slash.fill", title: "Microphone muted")
+            }
+        }
+    }
+
+    func makeClipboardPlain() {
+        let done = clipboard.makePlainText()
+        hud.show(symbol: done ? "textformat" : "doc.on.clipboard", title: done ? "Clipboard is plain text" : "No text on clipboard")
+    }
+
+    func ejectAll() {
+        let count = system.ejectAll()
+        hud.show(symbol: "eject.fill", title: count == 0 ? "Nothing to eject" : "Ejected \(count) disk\(count == 1 ? "" : "s")")
+    }
+
+    func clearNotifications() {
+        Task {
+            switch await NotificationCleaner.clearAll() {
+            case .cleared(0): hud.show(symbol: "bell", title: "No notifications to clear")
+            case .cleared: hud.show(symbol: "bell.slash.fill", title: "Notifications cleared")
+            case .needsPermission: hud.show(symbol: "lock.fill", title: "Allow Hum in Accessibility settings")
+            case .failed: hud.show(symbol: "exclamationmark.triangle.fill", title: "Couldn't clear notifications")
+            }
+        }
     }
 
     private func nudgeVolume(by delta: Int) {

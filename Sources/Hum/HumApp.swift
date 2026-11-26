@@ -1,6 +1,5 @@
 import SwiftUI
 
-@main
 struct HumApp: App {
     @State private var app = AppController()
 
@@ -12,6 +11,14 @@ struct HumApp: App {
                 .environment(app.artwork)
                 .environment(app.sleepTimer)
                 .environment(app.lyrics)
+                .environment(app.claudeAlerts)
+                .environment(app.keepAwake)
+                .environment(app.ports)
+                .environment(app.system)
+                .environment(app.stats)
+                .environment(app.network)
+                .environment(app.clipboard)
+                .environment(app.timer)
         } label: {
             MenuBarLabel()
                 .environment(app)
