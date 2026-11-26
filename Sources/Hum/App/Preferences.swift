@@ -11,6 +11,7 @@ enum Preferences {
     static let claudeQuietThreshold = "claudeQuietThreshold"
     static let claudeBanners = "claudeBanners"
     static let claudeSoundPack = "claudeSoundPack"
+    static let windowTarget = "windowTarget"
 }
 
 enum CallBehavior: String, CaseIterable, Identifiable {
@@ -33,6 +34,22 @@ enum CallBehavior: String, CaseIterable, Identifiable {
         case .off: "Nothing"
         case .lower: "Lower"
         case .pause: "Pause"
+        }
+    }
+}
+
+enum WindowTarget: String, CaseIterable, Identifiable {
+    case laptop
+    case monitor
+    case anywhere
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .laptop: "Laptop"
+        case .monitor: "Monitor"
+        case .anywhere: "Anywhere"
         }
     }
 }

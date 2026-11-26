@@ -24,6 +24,7 @@ struct ToolsPage: View {
                     case .quick:
                         AwakeSection()
                         QuickActionsSection()
+                        WindowPlacementSection()
                         SystemSection()
                     case .stats:
                         StatsSection()

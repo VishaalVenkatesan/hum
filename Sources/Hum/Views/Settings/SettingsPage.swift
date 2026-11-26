@@ -24,6 +24,8 @@ struct SettingsPage: View {
                     .brutalBox()
                 }
 
+                WindowPlacementSection()
+
                 VStack(alignment: .leading, spacing: 8) {
                     BrutalHeader(title: "On a call")
                     BrutalSegmented(options: CallBehavior.allCases, selection: $callBehavior, title: \.shortTitle)
