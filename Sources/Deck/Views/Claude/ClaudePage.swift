@@ -36,7 +36,7 @@ private struct AlertSettingsSection: View {
             SectionHeader(title: "Chime on done only if Claude worked")
                 .padding(.top, 8)
             SegmentedPicker(options: QuietThreshold.allCases, selection: $alerts.quietThreshold, title: \.title)
-            FootnoteText(text: "Questions, permission prompts and errors always alert. Click a popup to jump to that terminal.")
+            FootnoteText(text: "Questions, permission prompts and errors always alert. Click a popup to jump to that terminal. Chimes stay silent from 9 pm to 12 pm; popups still show.")
         }
     }
 }

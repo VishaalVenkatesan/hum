@@ -61,7 +61,15 @@ final class ClaudeAlertCenter {
         guard let session = board.apply(event), let body = event.kind.bannerBody else { return }
         if case .done(_, let took?) = session.state, took < TimeInterval(quietThreshold.rawValue) { return }
         if popupsEnabled { present?(toast(for: session, kind: event.kind, body: body)) }
-        if soundEnabled { player.play(chimes: event.kind.chimeCount) }
+        if soundEnabled && !Self.isQuietHour() { player.play(chimes: event.kind.chimeCount) }
+    }
+
+    private static let quietStartHour = 21
+    private static let quietEndHour = 12
+
+    private static func isQuietHour(at date: Date = .now) -> Bool {
+        let hour = Calendar.current.component(.hour, from: date)
+        return hour >= quietStartHour || hour < quietEndHour
     }
 
     private func toast(for session: ClaudeSession, kind: ClaudeEventKind, body: String) -> Toast {
