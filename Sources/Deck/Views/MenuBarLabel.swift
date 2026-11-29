@@ -21,7 +21,7 @@ struct MenuBarLabel: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: store.anyPlaying ? "hifispeaker.2.fill" : "hifispeaker.2")
+            Image(nsImage: store.anyPlaying ? MenuBarGlyph.playing : MenuBarGlyph.idle)
             if let endsAt = app.timer.endsAt {
                 Text(timerInterval: Date()...max(endsAt, Date()), countsDown: true)
                     .monospacedDigit()

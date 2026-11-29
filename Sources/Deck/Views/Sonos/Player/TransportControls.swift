@@ -125,14 +125,8 @@ struct SourceBadge: View {
     var body: some View {
         if let title = source.title {
             HStack(spacing: 4) {
-                if case .spotify = source {
-                    Circle()
-                        .fill(Color(red: 0.12, green: 0.84, blue: 0.38))
-                        .frame(width: 6, height: 6)
-                } else {
-                    Image(systemName: source.symbol)
-                        .font(.system(size: 9, weight: .semibold))
-                }
+                Image(systemName: source.symbol)
+                    .font(.system(size: 9, weight: .semibold))
                 Text(title)
             }
             .font(Theme.text(11, .medium))

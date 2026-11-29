@@ -50,16 +50,11 @@ private struct RoomRow: View {
                     },
                     onToggleMute: { store.setMuted(!store.isMuted(group.members), members: group.members) }
                 )
-                .overlay(alignment: .topTrailing) {
-                    if store.isPlaying(group) {
-                        Circle()
-                            .fill(Theme.accent)
-                            .frame(width: 8, height: 8)
-                            .overlay(Circle().strokeBorder(Theme.background, lineWidth: 2))
-                            .offset(x: 2, y: -2)
-                            .transition(.scale)
-                    }
-                }
+
+                EqualizerBars(isAnimating: store.isPlaying(group), barCount: 3)
+                    .foregroundStyle(store.isPlaying(group) ? Theme.accent : Theme.tertiary.opacity(0.5))
+                    .frame(width: 14)
+                    .help(store.isPlaying(group) ? "Playing" : "Not playing")
 
                 if isGrouped {
                     Button {

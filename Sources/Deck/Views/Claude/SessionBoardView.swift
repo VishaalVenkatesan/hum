@@ -70,15 +70,22 @@ private struct StateTag: View {
     let state: ClaudeSession.State
 
     var body: some View {
-        HStack(spacing: 5) {
-            Circle()
-                .fill(color)
-                .frame(width: 7, height: 7)
+        HStack(spacing: 6) {
+            Group {
+                if case .working = state {
+                    ProgressView()
+                        .controlSize(.mini)
+                } else {
+                    Image(systemName: symbol)
+                        .font(.system(size: 12, weight: .medium))
+                }
+            }
+            .frame(width: 16, height: 16)
             Text(title)
                 .font(Theme.text(11, .medium))
-                .foregroundStyle(color)
         }
-        .frame(width: 78, alignment: .leading)
+        .foregroundStyle(color)
+        .frame(width: 92, alignment: .leading)
     }
 
     private var title: String {
@@ -91,10 +98,19 @@ private struct StateTag: View {
         }
     }
 
+    private var symbol: String {
+        switch state {
+        case .working: ""
+        case .done: "checkmark"
+        case .needsYou(.question, _): "questionmark.bubble"
+        case .needsYou: "hand.raised"
+        case .failed: "exclamationmark.triangle"
+        }
+    }
+
     private var color: Color {
         switch state {
-        case .working: Theme.secondary
-        case .done: Theme.success
+        case .working, .done: Theme.secondary
         case .needsYou: Theme.warning
         case .failed: Theme.danger
         }

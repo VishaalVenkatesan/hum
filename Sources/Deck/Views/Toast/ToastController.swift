@@ -127,18 +127,27 @@ private struct ToastCard: View {
 
     private var toneColor: Color {
         switch toast.tone {
-        case .good: Theme.success
+        case .good: Theme.ink
         case .alert: Theme.warning
-        case .info: Theme.accent
+        case .info: Theme.ink
+        }
+    }
+
+    private var toneSymbol: String {
+        switch toast.tone {
+        case .good: "checkmark"
+        case .alert: "exclamationmark.triangle"
+        case .info: "bell"
         }
     }
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Circle()
-                .fill(toneColor)
-                .frame(width: 8, height: 8)
-                .padding(.top, 5)
+            Image(systemName: toneSymbol)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(toneColor)
+                .frame(width: 18)
+                .padding(.top, 1)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(toast.title)
@@ -147,7 +156,7 @@ private struct ToastCard: View {
                         .lineLimit(1)
                     Text(toast.tag)
                         .font(Theme.text(11, .medium))
-                        .foregroundStyle(toneColor)
+                        .foregroundStyle(Theme.secondary)
                 }
                 Text(toast.body)
                     .font(Theme.text(12))

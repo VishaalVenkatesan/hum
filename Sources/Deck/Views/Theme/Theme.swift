@@ -12,7 +12,6 @@ enum Theme {
     static let secondary = Color(red: 0.6, green: 0.6, blue: 0.62)
     static let tertiary = Color(red: 0.42, green: 0.42, blue: 0.44)
     static let accent = Color(red: 0.04, green: 0.52, blue: 1)
-    static let success = Color(red: 0.19, green: 0.82, blue: 0.35)
     static let warning = Color(red: 1, green: 0.62, blue: 0.04)
     static let danger = Color(red: 1, green: 0.27, blue: 0.23)
 
