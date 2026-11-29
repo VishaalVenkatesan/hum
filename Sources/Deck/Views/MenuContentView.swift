@@ -18,16 +18,6 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .settings: "Settings"
         }
     }
-
-    var symbol: String {
-        switch self {
-        case .sonos: "hifispeaker.fill"
-        case .claude: "sparkle"
-        case .tools: "wrench.and.screwdriver.fill"
-        case .agenda: "checklist"
-        case .settings: "gearshape.fill"
-        }
-    }
 }
 
 struct MenuContentView: View {
@@ -64,14 +54,17 @@ private struct TabRail: View {
     @Namespace private var namespace
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             ForEach(AppTab.allCases) { tab in
                 TabButton(tab: tab, isSelected: tab == selection, namespace: namespace) { selection = tab }
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 8)
-        .animation(.spring(duration: 0.3, bounce: 0.15), value: selection)
+        .padding(3)
+        .background(Theme.surface, in: Capsule())
+        .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .animation(.spring(duration: 0.3, bounce: 0.12), value: selection)
     }
 }
 
@@ -85,25 +78,18 @@ private struct TabButton: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 3) {
-                Image(systemName: tab.symbol)
-                    .font(.system(size: 14, weight: .medium))
-                    .frame(height: 17)
-                Text(tab.title)
-                    .font(Theme.text(10.5, isSelected ? .semibold : .medium))
-            }
-            .foregroundStyle(isSelected ? Theme.ink : Theme.secondary)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background {
-                if isSelected {
-                    Color.clear
-                        .glass(in: RoundedRectangle(cornerRadius: 10, style: .continuous), tint: Theme.accent.opacity(0.35))
-                        .matchedGeometryEffect(id: "tab", in: namespace)
-                } else if isHovering {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.hover)
+            Text(tab.title)
+                .font(Theme.text(12, isSelected ? .semibold : .medium))
+                .foregroundStyle(isSelected ? Theme.ink : isHovering ? Theme.ink.opacity(0.8) : Theme.secondary)
+                .frame(maxWidth: .infinity, minHeight: 26)
+                .background {
+                    if isSelected {
+                        Color.clear
+                            .glass(in: Capsule())
+                            .matchedGeometryEffect(id: "tab", in: namespace)
+                    }
                 }
-            }
-            .contentShape(Rectangle())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
