@@ -46,6 +46,6 @@ struct SleepTimerMenu: View {
         .foregroundStyle(endDate == nil ? Theme.ink : .white)
         .padding(.horizontal, 10)
         .frame(minHeight: 26)
-        .background(endDate == nil ? Theme.control : Theme.accent, in: RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous))
+        .glass(in: Capsule(), tint: endDate == nil ? nil : Theme.accent)
     }
 }

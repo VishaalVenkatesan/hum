@@ -164,9 +164,8 @@ private struct ToastCard: View {
             RemoveButton(isVisible: isHovering, action: onClose)
         }
         .padding(12)
-        .background(Theme.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.white.opacity(isHovering ? 0.16 : 0.1), lineWidth: 1))
-        .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
+        .background(Theme.background.opacity(0.4), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .glass(in: RoundedRectangle(cornerRadius: 14, style: .continuous), interactive: true)
         .padding(.horizontal, 10)
         .contentShape(Rectangle())
         .onHover { isHovering = $0 }

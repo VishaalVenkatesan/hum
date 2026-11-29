@@ -18,7 +18,8 @@ struct DeckButtonStyle: ButtonStyle {
             .padding(.horizontal, 10)
             .frame(minHeight: 26)
             .foregroundStyle(foreground)
-            .background(background(pressed: pressed), in: RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous))
+            .background(background(pressed: pressed), in: Capsule())
+            .glass(in: Capsule(), tint: kind == .primary ? Theme.accent : nil)
             .opacity(isEnabled ? 1 : 0.4)
             .contentShape(Rectangle())
             .animation(.easeOut(duration: 0.1), value: pressed)
@@ -34,8 +35,8 @@ struct DeckButtonStyle: ButtonStyle {
 
     private func background(pressed: Bool) -> Color {
         switch kind {
-        case .plain: pressed ? Theme.controlPressed : Theme.control
-        case .primary: Theme.accent.opacity(pressed ? 0.8 : 1)
+        case .plain: pressed ? Theme.control : .clear
+        case .primary: pressed ? Color.black.opacity(0.15) : .clear
         case .danger: Theme.danger.opacity(pressed ? 0.24 : 0.14)
         }
     }
@@ -97,8 +98,8 @@ struct SegmentedPicker<Value: Hashable>: View {
                         .foregroundStyle(selected ? Theme.ink : Theme.secondary)
                         .background {
                             if selected {
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .fill(Theme.controlPressed)
+                                Color.clear
+                                    .glass(in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                                     .matchedGeometryEffect(id: "selection", in: namespace)
                             }
                         }

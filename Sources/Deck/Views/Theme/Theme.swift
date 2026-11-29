@@ -57,3 +57,14 @@ struct CardDivider: View {
             .padding(.leading, inset)
     }
 }
+
+extension View {
+    @ViewBuilder
+    func glass(in shape: some Shape, tint: Color? = nil, interactive: Bool = false) -> some View {
+        if #available(macOS 26, *) {
+            glassEffect(Glass.regular.tint(tint).interactive(interactive), in: shape)
+        } else {
+            background(tint.map { AnyShapeStyle($0.opacity(0.6)) } ?? AnyShapeStyle(.ultraThinMaterial), in: shape)
+        }
+    }
+}

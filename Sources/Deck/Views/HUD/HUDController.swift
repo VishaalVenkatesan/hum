@@ -99,8 +99,8 @@ private struct HUDView: View {
         }
         .padding(20)
         .frame(width: 190, height: 190)
-        .background(Theme.background.opacity(0.94), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+        .background(Theme.background.opacity(0.35), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .glass(in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .frame(width: 220, height: 220)
         .environment(\.colorScheme, .dark)
     }

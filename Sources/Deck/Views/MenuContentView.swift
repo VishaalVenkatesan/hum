@@ -49,8 +49,9 @@ struct MenuContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
         .frame(width: 360, height: 600)
-        .background(Theme.background)
+        .background(Theme.background.opacity(0.55))
         .foregroundStyle(Theme.ink)
+        .focusEffectDisabled()
         .font(Theme.text(13))
         .environment(\.colorScheme, .dark)
         .preferredColorScheme(.dark)
@@ -60,20 +61,24 @@ struct MenuContentView: View {
 private struct TabRail: View {
     @Binding var selection: AppTab
 
+    @Namespace private var namespace
+
     var body: some View {
         HStack(spacing: 4) {
             ForEach(AppTab.allCases) { tab in
-                TabButton(tab: tab, isSelected: tab == selection) { selection = tab }
+                TabButton(tab: tab, isSelected: tab == selection, namespace: namespace) { selection = tab }
             }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 8)
+        .animation(.spring(duration: 0.3, bounce: 0.15), value: selection)
     }
 }
 
 private struct TabButton: View {
     let tab: AppTab
     let isSelected: Bool
+    let namespace: Namespace.ID
     let action: () -> Void
 
     @State private var isHovering = false
@@ -87,12 +92,17 @@ private struct TabButton: View {
                 Text(tab.title)
                     .font(Theme.text(10.5, isSelected ? .semibold : .medium))
             }
-            .foregroundStyle(isSelected ? Theme.accent : Theme.secondary)
+            .foregroundStyle(isSelected ? Theme.ink : Theme.secondary)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(
-                isSelected ? Theme.control : isHovering ? Theme.hover : .clear,
-                in: RoundedRectangle(cornerRadius: 8, style: .continuous)
-            )
+            .background {
+                if isSelected {
+                    Color.clear
+                        .glass(in: RoundedRectangle(cornerRadius: 10, style: .continuous), tint: Theme.accent.opacity(0.35))
+                        .matchedGeometryEffect(id: "tab", in: namespace)
+                } else if isHovering {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.hover)
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

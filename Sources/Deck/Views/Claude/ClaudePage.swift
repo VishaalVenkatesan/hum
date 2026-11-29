@@ -65,7 +65,7 @@ private struct SoundPackSection: View {
                             .font(Theme.text(12, selected ? .semibold : .regular))
                             .frame(maxWidth: .infinity, minHeight: 32)
                             .foregroundStyle(selected ? .white : Theme.ink)
-                            .background(selected ? Theme.accent : Theme.control, in: RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous))
+                            .glass(in: Capsule(), tint: selected ? Theme.accent : nil)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
