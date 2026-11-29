@@ -10,7 +10,6 @@ enum Preferences {
     static let claudeSound = "claudeSound"
     static let claudeQuietThreshold = "claudeQuietThreshold"
     static let claudeBanners = "claudeBanners"
-    static let claudeSoundPack = "claudeSoundPack"
     static let windowTarget = "windowTarget"
 }
 

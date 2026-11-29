@@ -28,17 +28,8 @@ final class ClaudeAlertCenter {
     @ObservationIgnored private var observer: NSObjectProtocol?
     @ObservationIgnored var present: (@MainActor (Toast) -> Void)?
 
-    private static let testSessionID = "deck-test"
-
     var soundEnabled: Bool = UserDefaults.standard.object(forKey: Preferences.claudeSound) as? Bool ?? true {
         didSet { UserDefaults.standard.set(soundEnabled, forKey: Preferences.claudeSound) }
-    }
-
-    var soundPack: ClaudeSoundPack = ClaudeSoundPack(rawValue: UserDefaults.standard.string(forKey: Preferences.claudeSoundPack) ?? "") ?? .glass {
-        didSet {
-            UserDefaults.standard.set(soundPack.rawValue, forKey: Preferences.claudeSoundPack)
-            player.play(chimes: 1, pack: soundPack)
-        }
     }
 
     var quietThreshold: QuietThreshold = QuietThreshold(rawValue: UserDefaults.standard.integer(forKey: Preferences.claudeQuietThreshold)) ?? .always {
@@ -61,20 +52,16 @@ final class ClaudeAlertCenter {
         }
     }
 
-    func test(_ kind: ClaudeEventKind) {
-        handle(ClaudeEvent(kind: kind, project: "deck-test", sessionID: Self.testSessionID), force: true)
-    }
-
     func jump(to id: String) {
         guard let session = board.session(id: id) else { return }
         TerminalJumper.jump(to: session.terminal)
     }
 
-    private func handle(_ event: ClaudeEvent, force: Bool = false) {
+    private func handle(_ event: ClaudeEvent) {
         guard let session = board.apply(event), let body = event.kind.bannerBody else { return }
-        if !force, case .done(_, let took?) = session.state, took < TimeInterval(quietThreshold.rawValue) { return }
+        if case .done(_, let took?) = session.state, took < TimeInterval(quietThreshold.rawValue) { return }
         if popupsEnabled { present?(toast(for: session, kind: event.kind, body: body)) }
-        if soundEnabled { player.play(chimes: event.kind.chimeCount, pack: soundPack) }
+        if soundEnabled { player.play(chimes: event.kind.chimeCount) }
     }
 
     private func toast(for session: ClaudeSession, kind: ClaudeEventKind, body: String) -> Toast {
