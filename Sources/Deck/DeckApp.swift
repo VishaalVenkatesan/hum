@@ -23,6 +23,7 @@ struct DeckApp: App {
                 .environment(app.agenda)
                 .environment(app.audio)
                 .environment(app.storage)
+                .environment(app.usage)
         } label: {
             MenuBarLabel()
                 .environment(app)

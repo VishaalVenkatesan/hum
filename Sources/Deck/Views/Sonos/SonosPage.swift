@@ -79,10 +79,9 @@ private struct SonosBottomBar: View {
     var body: some View {
         HStack(spacing: 8) {
             SleepTimerMenu()
-            Button("Sound", action: onOpenSound)
+            Button("Settings", action: onOpenSound)
                 .buttonStyle(DeckButtonStyle())
-                .disabled(store.allMembers.isEmpty)
-                .help("Bass, treble and loudness")
+                .help("Menu bar, calls, bass, treble and loudness")
             Spacer()
             if store.isDiscovering {
                 ProgressView()

@@ -23,12 +23,27 @@ enum LesterCLI {
         return environment
     }
 
+    private static let missing = Failure(message: "Lester CLI not found at ~/.local/bin/lester.")
+
     static func agenda(_ action: Action, _ argument: String) async -> Failure? {
-        guard FileManager.default.isExecutableFile(atPath: executable) else {
-            return Failure(message: "Lester CLI not found at ~/.local/bin/lester.")
-        }
+        guard FileManager.default.isExecutableFile(atPath: executable) else { return missing }
         let result = await Shell.run(executable, ["agenda", action.rawValue, argument], environment: environment)
         guard result.status != 0 else { return nil }
+        return failure(from: result)
+    }
+
+    static func usage() async -> Result<[ClaudeAccountUsage], Failure> {
+        guard FileManager.default.isExecutableFile(atPath: executable) else { return .failure(missing) }
+        let result = await Shell.run(executable, ["usage", "--json"], environment: environment)
+        guard result.status == 0 else { return .failure(failure(from: result)) }
+        do {
+            return .success(try JSONDecoder().decode([ClaudeAccountUsage].self, from: Data(result.output.utf8)))
+        } catch {
+            return .failure(Failure(message: "Lester's usage reply didn't make sense. Update Lester."))
+        }
+    }
+
+    private static func failure(from result: Shell.Result) -> Failure {
         let detail = [result.errorOutput, result.output]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .first { !$0.isEmpty }

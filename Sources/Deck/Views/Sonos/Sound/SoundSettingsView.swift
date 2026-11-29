@@ -6,10 +6,12 @@ struct SoundSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            BackHeader(title: "Sound", onBack: onBack)
+            BackHeader(title: "Sonos settings", onBack: onBack)
 
             ScrollView {
                 VStack(spacing: 10) {
+                    SonosPreferencesCard()
+                        .padding(.bottom, 8)
                     PlaybackCard()
                     ForEach(store.allMembers) { member in
                         SpeakerSoundCard(member: member)

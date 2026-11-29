@@ -4,6 +4,7 @@ struct ClaudePage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                UsageSection()
                 SessionBoardView()
                 AlertSettingsSection()
             }

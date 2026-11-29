@@ -22,6 +22,7 @@ final class AppController {
     let agenda = AgendaStore()
     let audio = AudioDevices()
     let storage = StorageCleaner()
+    let usage = ClaudeUsageStore()
     private(set) var micMutedFrom: Int?
     private(set) var lastPickedColor: String?
 

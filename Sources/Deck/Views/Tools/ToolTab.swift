@@ -61,6 +61,7 @@ struct ToolTabContent: View {
         case .system:
             SystemSection()
             RestartSection()
+            DeckSection()
         }
     }
 }
