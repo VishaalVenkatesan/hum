@@ -20,6 +20,8 @@ final class AppController {
     let timer = FocusTimer()
     let windows = WindowPlacer()
     let agenda = AgendaStore()
+    let audio = AudioDevices()
+    let storage = StorageCleaner()
     private(set) var micMutedFrom: Int?
     private(set) var lastPickedColor: String?
 
@@ -138,8 +140,11 @@ final class AppController {
             HotKey(keyCode: kVK_ANSI_A, label: "Keep awake on / off") { [weak self] in self?.toggleKeepAwake() },
             HotKey(keyCode: kVK_ANSI_C, label: "Pick a color") { [weak self] in self?.pickColor() },
             HotKey(keyCode: kVK_ANSI_K, label: "Mute microphone") { [weak self] in self?.toggleMic() },
-            HotKey(keyCode: kVK_ANSI_L, label: "Lock screen") { Task { await QuickCommands.lockScreen() } }
-        ]
+            HotKey(keyCode: kVK_ANSI_L, label: "Lock screen") { Task { await QuickCommands.lockScreen() } },
+            HotKey(keyCode: kVK_ANSI_T, label: "Copy text from screen") { [weak self] in self?.copyTextFromScreen() }
+        ] + SnapLayout.allCases.map { layout in
+            HotKey(keyCode: layout.keyCode, label: "Window: \(layout.title.lowercased())", modifiers: HotKey.windowModifiers) { [weak self] in self?.snap(layout) }
+        }
     }
 
     func toggleMainDisplay() {
@@ -171,6 +176,27 @@ final class AppController {
             Accessibility.requestAccess()
             hud.show(symbol: "lock.fill", title: "Allow Deck in Accessibility settings")
         case .failed: hud.show(symbol: "exclamationmark.triangle.fill", title: "Couldn't lock the keyboard")
+        }
+    }
+
+    func copyTextFromScreen() {
+        Task {
+            switch await ScreenText.captureAndCopy() {
+            case .copied(let lines): hud.show(symbol: "text.viewfinder", title: lines == 1 ? "Copied 1 line" : "Copied \(lines) lines")
+            case .nothingFound: hud.show(symbol: "text.viewfinder", title: "No text found")
+            case .cancelled: break
+            case .failed: hud.show(symbol: "exclamationmark.triangle.fill", title: "Couldn't read the screen")
+            }
+        }
+    }
+
+    func snap(_ layout: SnapLayout) {
+        switch WindowSnapper.snap(layout) {
+        case .snapped: break
+        case .needsPermission:
+            Accessibility.requestAccess()
+            hud.show(symbol: "lock.fill", title: "Allow Deck in Accessibility settings")
+        case .noWindow: hud.show(symbol: "macwindow", title: "No window to move")
         }
     }
 

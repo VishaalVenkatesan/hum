@@ -5,7 +5,6 @@ enum Preferences {
     static let showLyrics = "showLyrics"
     static let callBehavior = "callBehavior"
     static let lastTab = "lastTab"
-    static let lastToolsTab = "lastToolsTab"
     static let clipboardHistory = "clipboardHistory"
     static let claudeSound = "claudeSound"
     static let claudeQuietThreshold = "claudeQuietThreshold"

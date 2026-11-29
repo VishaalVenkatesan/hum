@@ -21,6 +21,8 @@ struct DeckApp: App {
                 .environment(app.timer)
                 .environment(app.windows)
                 .environment(app.agenda)
+                .environment(app.audio)
+                .environment(app.storage)
         } label: {
             MenuBarLabel()
                 .environment(app)

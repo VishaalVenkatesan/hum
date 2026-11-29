@@ -24,8 +24,6 @@ struct SettingsPage: View {
                     .card()
                 }
 
-                WindowPlacementSection()
-
                 VStack(alignment: .leading, spacing: 8) {
                     SectionHeader(title: "On a call")
                     SegmentedPicker(options: CallBehavior.allCases, selection: $callBehavior, title: \.shortTitle)
@@ -42,7 +40,7 @@ struct SettingsPage: View {
                                     Text(hotKey.label)
                                         .font(Theme.text(13))
                                     Spacer()
-                                    Text("\(HotKey.modifierSymbols)\(hotKey.keyLabel)")
+                                    Text(hotKey.shortcutLabel)
                                         .font(Theme.text(12, .medium))
                                         .foregroundStyle(Theme.secondary)
                                         .padding(.horizontal, 6)

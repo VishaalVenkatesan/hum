@@ -31,7 +31,13 @@ enum WindowMover {
         return min(max(offset / free, 0), 1)
     }
 
-    private static func frame(of window: AXUIElement) -> CGRect? {
+    static func setFrame(_ rect: CGRect, on window: AXUIElement) {
+        set(rect.origin, on: window)
+        set(rect.size, on: window)
+        set(rect.origin, on: window)
+    }
+
+    static func frame(of window: AXUIElement) -> CGRect? {
         var origin = CGPoint.zero
         var size = CGSize.zero
         guard let positionValue = attribute(kAXPositionAttribute, of: window),

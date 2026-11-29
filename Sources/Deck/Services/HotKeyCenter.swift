@@ -3,10 +3,17 @@ import Carbon.HIToolbox
 struct HotKey {
     let keyCode: Int
     let label: String
+    var modifiers = HotKey.standardModifiers
     let action: @MainActor () -> Void
 
-    static let modifiers = UInt32(controlKey | optionKey)
-    static let modifierSymbols = "⌃⌥"
+    static let standardModifiers = UInt32(controlKey | optionKey)
+    static let windowModifiers = UInt32(controlKey | optionKey | cmdKey)
+
+    var modifierSymbols: String {
+        modifiers & UInt32(cmdKey) != 0 ? "⌃⌥⌘" : "⌃⌥"
+    }
+
+    var shortcutLabel: String { modifierSymbols + keyLabel }
 
     var keyLabel: String {
         switch keyCode {
@@ -22,6 +29,7 @@ struct HotKey {
         case kVK_ANSI_C: "C"
         case kVK_ANSI_K: "K"
         case kVK_ANSI_L: "L"
+        case kVK_ANSI_T: "T"
         default: "?"
         }
     }
@@ -42,7 +50,7 @@ final class HotKeyCenter {
         for (index, hotKey) in hotKeys.enumerated() {
             let id = EventHotKeyID(signature: Self.signature, id: UInt32(index + 1))
             var ref: EventHotKeyRef?
-            let status = RegisterEventHotKey(UInt32(hotKey.keyCode), HotKey.modifiers, id, GetApplicationEventTarget(), 0, &ref)
+            let status = RegisterEventHotKey(UInt32(hotKey.keyCode), hotKey.modifiers, id, GetApplicationEventTarget(), 0, &ref)
             guard status == noErr, let ref else { continue }
             refs.append(ref)
             actions[id.id] = hotKey.action

@@ -6,22 +6,7 @@ struct SoundSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                Button(action: onBack) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Theme.accent)
-                        Text("Sound")
-                            .font(Theme.text(14, .semibold))
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PressableStyle())
-                Spacer()
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
+            BackHeader(title: "Sound", onBack: onBack)
 
             ScrollView {
                 VStack(spacing: 10) {

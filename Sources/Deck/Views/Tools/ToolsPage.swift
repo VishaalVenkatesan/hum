@@ -1,139 +1,118 @@
 import SwiftUI
 
-enum ToolsTab: String, CaseIterable, Identifiable {
-    case quick
-    case stats
-    case clip
-    case timer
-    case dev
+struct ToolsPage: View {
+    @State private var panel: ToolPanel?
 
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .quick: "Quick"
-        case .stats: "Stats"
-        case .clip: "Clipboard"
-        case .timer: "Timer"
-        case .dev: "Dev"
+    var body: some View {
+        if let panel {
+            ToolPanelView(panel: panel) { self.panel = nil }
+        } else {
+            ToolsHome { panel = $0 }
         }
     }
 }
 
-struct ToolsPage: View {
-    @AppStorage(Preferences.lastToolsTab) private var tab = ToolsTab.quick
+private struct ToolsHome: View {
+    let onOpen: (ToolPanel) -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            SegmentedPicker(options: ToolsTab.allCases, selection: $tab, title: \.title)
-                .padding(12)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    switch tab {
-                    case .quick:
-                        AwakeSection()
-                        QuickActionsSection()
-                        WindowPlacementSection()
-                        SystemSection()
-                    case .stats:
-                        StatsSection()
-                        NetworkSection()
-                    case .clip:
-                        ClipboardSection()
-                    case .timer:
-                        TimerSection()
-                    case .dev:
-                        PortsSection()
-                        RestartSection()
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                ActionGrid()
+                AwakeSection()
+                PanelList(onOpen: onOpen)
+            }
+            .padding(12)
+        }
+        .scrollIndicators(.never)
+    }
+}
+
+private struct PanelList: View {
+    @Environment(AudioDevices.self) private var audio
+    @Environment(StorageCleaner.self) private var storage
+    @Environment(ClipboardHistory.self) private var clipboard
+    @Environment(FocusTimer.self) private var timer
+    let onOpen: (ToolPanel) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeader(title: "More")
+            VStack(spacing: 0) {
+                ForEach(ToolPanel.allCases) { panel in
+                    PanelRow(title: panel.title, status: status(for: panel)) { onOpen(panel) }
+                    if panel != ToolPanel.allCases.last {
+                        CardDivider()
                     }
                 }
-                .padding(.horizontal, 12)
-                .padding(.bottom, 12)
-            }
-            .scrollIndicators(.never)
-            .frame(maxHeight: .infinity)
-        }
-    }
-}
-
-private struct QuickActionsSection: View {
-    @Environment(AppController.self) private var app
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(title: "Quick actions")
-            VStack(spacing: 0) {
-                ToolRow(title: "Pick color", detail: app.lastPickedColor.map { "Last: \($0) · copied" } ?? "Eyedropper, copies hex", shortcut: "⌃⌥C", action: app.pickColor)
-                CardDivider()
-                ToolRow(title: "Swap main display", detail: "Laptop ⇄ monitor", shortcut: "⌃⌥D", action: app.toggleMainDisplay)
-                CardDivider()
-                ToolRow(title: "Clear notifications", detail: "Dismiss every banner", shortcut: "⌃⌥N", action: app.clearNotifications)
-                CardDivider()
-                ToolRow(title: "Clean keyboard", detail: "Lock keys while you wipe it", shortcut: nil, action: app.cleanKeyboard)
-                CardDivider()
-                ToolRow(title: "Eject all disks", detail: "External drives and images", shortcut: nil, action: app.ejectAll)
-                CardDivider()
-                ToolRow(title: app.micMutedFrom == nil ? "Mute microphone" : "Unmute microphone", detail: app.micMutedFrom == nil ? "Input volume to zero" : "Muted · restores your level", shortcut: "⌃⌥K", action: app.toggleMic)
-                CardDivider()
-                ToolRow(title: "Lock screen", detail: "Sleep display now", shortcut: "⌃⌥L") { Task { await QuickCommands.lockScreen() } }
             }
             .card()
         }
-    }
-}
-
-private struct SystemSection: View {
-    @Environment(SystemToggles.self) private var system
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(title: "System")
-            VStack(spacing: 0) {
-                toggle("Dark mode", isOn: system.isDarkMode) { await system.setDarkMode($0) }
-                CardDivider()
-                toggle("Hide desktop icons", isOn: system.desktopIconsHidden) { await system.setDesktopIconsHidden($0) }
-                CardDivider()
-                toggle("Show hidden files", isOn: system.hiddenFilesShown) { await system.setHiddenFilesShown($0) }
-            }
-            .card()
-            FootnoteText(text: "Desktop icons and hidden files restart Finder.")
+        .onAppear {
+            audio.refresh()
+            storage.refreshFreeSpace()
         }
     }
 
-    private func toggle(_ title: String, isOn: Bool, set: @escaping @MainActor (Bool) async -> Void) -> some View {
-        Toggle(title, isOn: Binding(get: { isOn }, set: { value in Task { await set(value) } }))
-            .toggleStyle(DeckToggleStyle())
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
+    private func status(for panel: ToolPanel) -> PanelStatus {
+        switch panel {
+        case .windows: .text("⌃⌥⌘ arrows")
+        case .sound: audio.currentOutputName.map(PanelStatus.text) ?? .none
+        case .storage: storage.freeBytes.map { .text("\(Self.bytes($0)) free") } ?? .none
+        case .clipboard: .text(clipboard.isEnabled ? "\(clipboard.items.count)" : "Off")
+        case .timer: timer.endsAt.map(PanelStatus.countdown) ?? .none
+        case .activity, .network, .ports, .system: .none
+        }
+    }
+
+    private static func bytes(_ value: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: value, countStyle: .file)
     }
 }
 
-struct ToolRow: View {
+private enum PanelStatus {
+    case none
+    case text(String)
+    case countdown(Date)
+}
+
+private struct PanelRow: View {
     let title: String
-    let detail: String
-    let shortcut: String?
+    let status: PanelStatus
     let action: () -> Void
 
+    @State private var isHovering = false
+
     var body: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
+        Button(action: action) {
+            HStack(spacing: 8) {
                 Text(title)
                     .font(Theme.text(13))
-                Text(detail)
-                    .font(Theme.text(11))
+                    .foregroundStyle(Theme.ink)
+                Spacer(minLength: 8)
+                statusView
+                    .font(Theme.numeric(12))
                     .foregroundStyle(Theme.secondary)
                     .lineLimit(1)
-            }
-            Spacer()
-            if let shortcut {
-                Text(shortcut)
-                    .font(Theme.text(12))
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(Theme.tertiary)
             }
-            Button("Run", action: action)
-                .buttonStyle(DeckButtonStyle())
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(isHovering ? Theme.hover : .clear)
+            .contentShape(Rectangle())
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .buttonStyle(.plain)
+        .onHover { isHovering = $0 }
+    }
+
+    @ViewBuilder
+    private var statusView: some View {
+        switch status {
+        case .none: EmptyView()
+        case .text(let text): Text(text)
+        case .countdown(let endsAt): Text(timerInterval: Date()...max(endsAt, Date()), countsDown: true)
+        }
     }
 }

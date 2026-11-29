@@ -176,3 +176,27 @@ struct RemoveButton: View {
         .opacity(isVisible ? 1 : 0)
     }
 }
+
+struct BackHeader: View {
+    let title: String
+    let onBack: () -> Void
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Button(action: onBack) {
+                HStack(spacing: 4) {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Theme.accent)
+                    Text(title)
+                        .font(Theme.text(14, .semibold))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableStyle())
+            Spacer()
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+    }
+}
