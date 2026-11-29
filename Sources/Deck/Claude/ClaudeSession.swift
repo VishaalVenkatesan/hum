@@ -81,12 +81,4 @@ final class ClaudeSessionBoard {
     func session(id: String) -> ClaudeSession? {
         sessions.first { $0.id == id }
     }
-
-    func dismiss(_ id: String) {
-        sessions.removeAll { $0.id == id }
-    }
-
-    func clearFinished() {
-        sessions.removeAll { $0.isWaitingOnYou }
-    }
 }
