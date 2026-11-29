@@ -31,6 +31,6 @@ openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 36
 openssl pkcs12 -export -legacy -inkey key.pem -in cert.pem -out deck.p12 -passout "pass:$PASSWORD" -name "$NAME" 2>/dev/null \
   || openssl pkcs12 -export -inkey key.pem -in cert.pem -out deck.p12 -passout "pass:$PASSWORD" -name "$NAME"
 security import deck.p12 -k "$KEYCHAIN" -P "$PASSWORD" -T /usr/bin/codesign
-security add-trusted-cert -r trustRoot -p codeSign -k "$KEYCHAIN" cert.pem
+security add-trusted-cert -r trustRoot -p codeSign -k "$KEYCHAIN" cert.pem || echo "Skipped trusting the certificate. Signing still works."
 
 echo "Created \"$NAME\". Rebuild Deck, then grant its permissions one last time."
