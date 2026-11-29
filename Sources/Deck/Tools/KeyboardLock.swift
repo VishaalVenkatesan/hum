@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import OSLog
 
 enum KeyboardLock {
     enum StartResult {
@@ -24,12 +25,17 @@ enum KeyboardLock {
         return types.reduce(CGEventMask(0)) { $0 | (CGEventMask(1) << $1) }
     }
 
+    private static let log = Logger(subsystem: "com.vishaalvenkatesan.deck", category: "keyboard-lock")
+
     static var isLocked: Bool { tap != nil }
 
     static func lock() -> StartResult {
         guard tap == nil else { return .locked }
-        guard Accessibility.isTrusted else { return .needsAccessibility }
-        guard CGPreflightListenEventAccess() else {
+        let trusted = Accessibility.isTrusted
+        let listen = CGPreflightListenEventAccess()
+        log.notice("lock requested: accessibility=\(trusted, privacy: .public) listen=\(listen, privacy: .public)")
+        guard trusted else { return .needsAccessibility }
+        guard listen else {
             CGRequestListenEventAccess()
             return .needsInputMonitoring
         }
@@ -46,7 +52,10 @@ enum KeyboardLock {
                 return nil
             },
             userInfo: nil
-        ) else { return .failed }
+        ) else {
+            log.error("event tap creation failed")
+            return .failed
+        }
         let runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, port, 0)
         CFRunLoopAddSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
         CGEvent.tapEnable(tap: port, enable: true)
