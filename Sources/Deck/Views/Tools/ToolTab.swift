@@ -1,6 +1,7 @@
 import SwiftUI
 
-enum ToolPanel: CaseIterable, Identifiable {
+enum ToolTab: String, CaseIterable, Identifiable {
+    case actions
     case windows
     case sound
     case storage
@@ -15,40 +16,31 @@ enum ToolPanel: CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .actions: "Actions"
         case .windows: "Windows"
-        case .sound: "Sound devices"
+        case .sound: "Sound"
         case .storage: "Storage"
-        case .clipboard: "Clipboard history"
+        case .clipboard: "Clipboard"
         case .timer: "Timer"
         case .activity: "Activity"
         case .network: "Network"
-        case .ports: "Listening ports"
+        case .ports: "Ports"
         case .system: "System"
         }
     }
+
+    static let firstRow: [ToolTab] = [.actions, .windows, .sound, .storage, .clipboard]
+    static let secondRow: [ToolTab] = [.timer, .activity, .network, .ports, .system]
 }
 
-struct ToolPanelView: View {
-    let panel: ToolPanel
-    let onBack: () -> Void
+struct ToolTabContent: View {
+    let tab: ToolTab
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            BackHeader(title: panel.title, onBack: onBack)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    content
-                }
-                .padding(.horizontal, 12)
-                .padding(.bottom, 12)
-            }
-            .scrollIndicators(.never)
-        }
-    }
-
-    @ViewBuilder
-    private var content: some View {
-        switch panel {
+        switch tab {
+        case .actions:
+            ActionGrid()
+            AwakeSection()
         case .windows:
             WindowsSection()
             WindowPlacementSection()

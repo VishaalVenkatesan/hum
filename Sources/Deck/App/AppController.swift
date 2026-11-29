@@ -172,9 +172,11 @@ final class AppController {
     func cleanKeyboard() {
         switch keyboardClean.start() {
         case .locked: break
-        case .needsPermission:
+        case .needsAccessibility:
             Accessibility.requestAccess()
             hud.show(symbol: "lock.fill", title: "Allow Deck in Accessibility settings")
+        case .needsInputMonitoring:
+            hud.show(symbol: "lock.fill", title: "Allow Deck in Input Monitoring settings")
         case .failed: hud.show(symbol: "exclamationmark.triangle.fill", title: "Couldn't lock the keyboard")
         }
     }

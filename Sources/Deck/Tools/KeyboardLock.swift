@@ -4,7 +4,8 @@ import Foundation
 enum KeyboardLock {
     enum StartResult {
         case locked
-        case needsPermission
+        case needsAccessibility
+        case needsInputMonitoring
         case failed
     }
 
@@ -27,7 +28,11 @@ enum KeyboardLock {
 
     static func lock() -> StartResult {
         guard tap == nil else { return .locked }
-        guard Accessibility.isTrusted else { return .needsPermission }
+        guard Accessibility.isTrusted else { return .needsAccessibility }
+        guard CGPreflightListenEventAccess() else {
+            CGRequestListenEventAccess()
+            return .needsInputMonitoring
+        }
         guard let port = CGEvent.tapCreate(
             tap: .cgSessionEventTap,
             place: .headInsertEventTap,
