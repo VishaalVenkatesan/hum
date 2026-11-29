@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Hum",
+    name: "Deck",
     platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(
-            name: "Hum",
-            path: "Sources/Hum"
+            name: "Deck",
+            path: "Sources/Deck"
         )
     ]
 )

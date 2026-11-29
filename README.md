@@ -1,6 +1,6 @@
-# Hum
+# Deck
 
-A native macOS menu bar controller for Sonos speakers. Hum finds the speakers on your local network and puts volume, playback and grouping one click away in the menu bar, with no Sonos app, account or phone required.
+A native macOS menu bar controller for Sonos speakers. Deck finds the speakers on your local network and puts volume, playback and grouping one click away in the menu bar, with no Sonos app, account or phone required.
 
 ## Features
 
@@ -15,7 +15,7 @@ A native macOS menu bar controller for Sonos speakers. Hum finds the speakers on
 - **Call handling:** music is lowered or paused automatically while any app is using a microphone, and restored afterwards.
 - **Rooms:** move playback to another room, add rooms to the current one, or group and ungroup every room.
 - **Sound and speaker settings:** bass, treble, loudness, crossfade, the status light and the touch-control lock, plus each speaker's model and firmware version.
-- **Sleep timer:** runs on the speaker itself, so it keeps working if the Mac sleeps. While the Mac is awake, Hum also fades the music out over the final 30 seconds.
+- **Sleep timer:** runs on the speaker itself, so it keeps working if the Mac sleeps. While the Mac is awake, Deck also fades the music out over the final 30 seconds.
 - **Global shortcuts:** control volume and playback from any app, with an on-screen indicator.
 - **Display swap:** one shortcut turns off mirroring and makes the laptop the main display with the monitor extended, or swaps back. Handy when a monitor's input is switched to another computer.
 - **Clear notifications:** dismiss every notification on screen at once, such as a pile of "Disk Not Ejected Properly" warnings. Needs Accessibility permission the first time you use it.
@@ -40,12 +40,12 @@ This downloads the latest release, installs it to `/Applications` and launches i
 
 ### Manual download
 
-1. Download `Hum.zip` from the [latest release](https://github.com/VishaalVenkatesan/hum/releases/latest).
-2. Unzip it and move `Hum.app` to your Applications folder.
-3. Hum isn't notarized by Apple yet, so macOS blocks it on first launch. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to the message about Hum. Alternatively, run:
+1. Download `Deck.zip` from the [latest release](https://github.com/VishaalVenkatesan/hum/releases/latest).
+2. Unzip it and move `Deck.app` to your Applications folder.
+3. Deck isn't notarized by Apple yet, so macOS blocks it on first launch. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to the message about Deck. Alternatively, run:
 
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Hum.app
+   xattr -dr com.apple.quarantine /Applications/Deck.app
    ```
 
 ### Build from source
@@ -58,13 +58,13 @@ cd hum
 ./scripts/build-app.sh --install
 ```
 
-This builds a release version, packages `Hum.app`, copies it to `/Applications` and launches it. Use `./scripts/build-app.sh` on its own to build into `build/Hum.app` without installing.
+This builds a release version, packages `Deck.app`, copies it to `/Applications` and launches it. Use `./scripts/build-app.sh` on its own to build into `build/Deck.app` without installing.
 
 ## Getting started
 
-1. **Launch Hum.** It runs in the menu bar only, with no Dock icon.
-2. **Allow local network access.** On first launch macOS asks whether Hum can find devices on your local network. Click **Allow**; Hum can't reach your speakers without it. If you dismissed the prompt, enable Hum under **System Settings → Privacy & Security → Local Network**.
-3. **Open the menu.** Click the Hum icon in the menu bar. Your rooms appear within a few seconds.
+1. **Launch Deck.** It runs in the menu bar only, with no Dock icon.
+2. **Allow local network access.** On first launch macOS asks whether Deck can find devices on your local network. Click **Allow**; Deck can't reach your speakers without it. If you dismissed the prompt, enable Deck under **System Settings → Privacy & Security → Local Network**.
+3. **Open the menu.** Click the Deck icon in the menu bar. Your rooms appear within a few seconds.
 
 ## Usage guide
 
@@ -88,7 +88,7 @@ Open the sound settings from the main menu to adjust bass, treble, loudness and 
 
 ### Lyrics
 
-Turn on lyrics from the controls under the player. Hum shows time-synced lyrics when they're available for the current track.
+Turn on lyrics from the controls under the player. Deck shows time-synced lyrics when they're available for the current track.
 
 ### Sleep timer
 
@@ -120,7 +120,7 @@ Click the gear icon in the menu to change:
 | Show Song in Menu Bar | Shows the current track next to the menu bar icon. |
 | Media Keys & Control Center | Lets the media keys and Control Center control your speakers. |
 | When I'm on a Call | Lower music, pause music or do nothing while a microphone is in use. |
-| Open at Login | Starts Hum automatically when you log in. |
+| Open at Login | Starts Deck automatically when you log in. |
 | Swap Main Display | Same as `⌃⌥D`. |
 | Clear Notifications | Same as `⌃⌥N`. |
 | Keyboard Shortcuts | Turns the global shortcuts on or off. |
@@ -129,31 +129,31 @@ Click the gear icon in the menu to change:
 
 **No speakers are found**
 - Make sure the Mac and the speakers are on the same network. Guest networks and some mesh or VPN setups block device discovery.
-- Check that Hum is enabled under **System Settings → Privacy & Security → Local Network**.
+- Check that Deck is enabled under **System Settings → Privacy & Security → Local Network**.
 - Click **Try Again** in the menu to search again.
 
-**macOS says Hum can't be opened**
+**macOS says Deck can't be opened**
 - See step 3 of [Manual download](#manual-download).
 
 **Changes made in the Sonos app appear late**
-- Hum refreshes speaker state every 3 seconds, so changes from other controllers can take a moment to show up.
+- Deck refreshes speaker state every 3 seconds, so changes from other controllers can take a moment to show up.
 
 ## Uninstall
 
-1. Turn off **Open at Login** in Hum's preferences, then quit Hum.
-2. Delete `/Applications/Hum.app`.
-3. Optionally, remove its preferences: `defaults delete com.vishaalvenkatesan.hum`
+1. Turn off **Open at Login** in Deck's preferences, then quit Deck.
+2. Delete `/Applications/Deck.app`.
+3. Optionally, remove its preferences: `defaults delete com.vishaalvenkatesan.deck`
 
 ## Privacy
 
-- All speaker communication stays on your local network. Hum doesn't use a cloud service or a Sonos account.
+- All speaker communication stays on your local network. Deck doesn't use a cloud service or a Sonos account.
 - When lyrics are turned on, the current track's title and artist are sent to the public LRCLIB API.
 - Call detection only checks whether a microphone is in use. It never records, reads or sends any audio.
-- Hum has no analytics or telemetry.
+- Deck has no analytics or telemetry.
 
 ## How it works
 
-Hum talks to the speakers directly over the local network using UPnP, with no third-party dependencies.
+Deck talks to the speakers directly over the local network using UPnP, with no third-party dependencies.
 
 | Component | Responsibility |
 |---|---|
@@ -182,4 +182,4 @@ Issues and pull requests are welcome. Please open an issue first to discuss larg
 
 ## Disclaimer
 
-Hum is an independent project and is not affiliated with, endorsed by or sponsored by Sonos, Inc. Sonos is a trademark of Sonos, Inc.
+Deck is an independent project and is not affiliated with, endorsed by or sponsored by Sonos, Inc. Sonos is a trademark of Sonos, Inc.

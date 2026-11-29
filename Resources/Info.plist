@@ -3,15 +3,15 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Hum</string>
+	<string>Deck</string>
 	<key>CFBundleExecutable</key>
-	<string>Hum</string>
+	<string>Deck</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.vishaalvenkatesan.hum</string>
+	<string>com.vishaalvenkatesan.deck</string>
 	<key>CFBundleName</key>
-	<string>Hum</string>
+	<string>Deck</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -30,7 +30,7 @@
 		<true/>
 	</dict>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Hum uses Apple events to clear your notifications and to bring a Claude session's terminal to the front.</string>
+	<string>Deck uses Apple events to clear your notifications and to bring a Claude session's terminal to the front.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_sonos._tcp</string>
@@ -38,6 +38,6 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Hum needs local network access to find and control your speakers.</string>
+	<string>Deck needs local network access to find and control your speakers.</string>
 </dict>
 </plist>

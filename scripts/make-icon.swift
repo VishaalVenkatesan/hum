@@ -4,10 +4,11 @@ let canvas: CGFloat = 1024
 let tile = CGRect(x: 100, y: 100, width: 824, height: 824)
 let radius: CGFloat = 184
 
-let background = NSColor(red: 0.04, green: 0.04, blue: 0.04, alpha: 1)
-let ink = NSColor(red: 0.95, green: 0.95, blue: 0.93, alpha: 1)
-let accent = NSColor(red: 0.83, green: 1, blue: 0, alpha: 1)
-let line = NSColor(red: 0.2, green: 0.2, blue: 0.2, alpha: 1)
+let top = NSColor(red: 0.2, green: 0.2, blue: 0.22, alpha: 1)
+let bottom = NSColor(red: 0.09, green: 0.09, blue: 0.1, alpha: 1)
+let track = NSColor(white: 1, alpha: 0.14)
+let ink = NSColor(red: 0.96, green: 0.96, blue: 0.97, alpha: 1)
+let accent = NSColor(red: 0.04, green: 0.52, blue: 1, alpha: 1)
 
 func render(size: Int) -> Data {
     let rep = NSBitmapImageRep(
@@ -26,50 +27,40 @@ func render(size: Int) -> Data {
 
 func draw() {
     let shape = NSBezierPath(roundedRect: tile, xRadius: radius, yRadius: radius)
-    background.setFill()
-    shape.fill()
+    NSGradient(starting: top, ending: bottom)!.draw(in: shape, angle: -90)
 
-    NSGraphicsContext.saveGraphicsState()
-    shape.addClip()
+    NSColor(white: 1, alpha: 0.08).setStroke()
+    let rim = NSBezierPath(roundedRect: tile.insetBy(dx: 2, dy: 2), xRadius: radius - 2, yRadius: radius - 2)
+    rim.lineWidth = 4
+    rim.stroke()
 
-    line.setFill()
-    for index in 1..<8 {
-        NSRect(x: tile.minX, y: tile.minY + CGFloat(index) * 103, width: tile.width, height: 3).fill()
+    let columns: [CGFloat] = [342, 512, 682]
+    let knobs: [CGFloat] = [600, 420, 660]
+    let trackWidth: CGFloat = 44
+    let trackBottom: CGFloat = 270
+    let trackTop: CGFloat = 754
+    for (index, x) in columns.enumerated() {
+        let trackRect = NSRect(x: x - trackWidth / 2, y: trackBottom, width: trackWidth, height: trackTop - trackBottom)
+        track.setFill()
+        NSBezierPath(roundedRect: trackRect, xRadius: trackWidth / 2, yRadius: trackWidth / 2).fill()
+
+        let fillColor = index == 1 ? accent : ink
+        let filled = NSRect(x: trackRect.minX, y: trackBottom, width: trackWidth, height: knobs[index] - trackBottom)
+        fillColor.withAlphaComponent(index == 1 ? 1 : 0.9).setFill()
+        NSBezierPath(roundedRect: filled, xRadius: trackWidth / 2, yRadius: trackWidth / 2).fill()
+
+        let knobSize: CGFloat = 104
+        let knob = NSRect(x: x - knobSize / 2, y: knobs[index] - knobSize / 2, width: knobSize, height: knobSize)
+        NSGraphicsContext.saveGraphicsState()
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor(white: 0, alpha: 0.45)
+        shadow.shadowBlurRadius = 18
+        shadow.shadowOffset = NSSize(width: 0, height: -6)
+        shadow.set()
+        ink.setFill()
+        NSBezierPath(ovalIn: knob).fill()
+        NSGraphicsContext.restoreGraphicsState()
     }
-
-    let baseline: CGFloat = 330
-    let barWidth: CGFloat = 92
-    let gap: CGFloat = 34
-    let heights: [CGFloat] = [200, 380, 290, 440, 240]
-    let totalWidth = CGFloat(heights.count) * barWidth + CGFloat(heights.count - 1) * gap
-    var x = (canvas - totalWidth) / 2
-    for (index, height) in heights.enumerated() {
-        let bar = NSRect(x: x, y: baseline, width: barWidth, height: height)
-        NSColor(red: 0.22, green: 0.22, blue: 0.22, alpha: 1).setFill()
-        bar.offsetBy(dx: 16, dy: -16).fill()
-        (index == 3 ? ink : accent).setFill()
-        bar.fill()
-        x += barWidth + gap
-    }
-
-    ink.setFill()
-    NSRect(x: tile.minX, y: 280, width: tile.width, height: 16).fill()
-
-    let font = NSFont.monospacedSystemFont(ofSize: 132, weight: .black)
-    let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: ink, .kern: 18]
-    let label = NSAttributedString(string: "HUM", attributes: attributes)
-    let labelSize = label.size()
-    label.draw(at: NSPoint(x: (canvas - labelSize.width) / 2 + 9, y: 132))
-
-    accent.setFill()
-    NSRect(x: 752, y: 776, width: 48, height: 48).fill()
-
-    NSGraphicsContext.restoreGraphicsState()
-
-    ink.setStroke()
-    let border = NSBezierPath(roundedRect: tile.insetBy(dx: 10, dy: 10), xRadius: radius - 10, yRadius: radius - 10)
-    border.lineWidth = 20
-    border.stroke()
 }
 
 let output = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
