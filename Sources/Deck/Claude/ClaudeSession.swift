@@ -14,11 +14,6 @@ struct ClaudeSession: Identifiable, Equatable {
     var terminal: ClaudeTerminal
     var state: State
 
-    var isWaitingOnYou: Bool {
-        if case .working = state { return false }
-        return true
-    }
-
     var sortRank: Int {
         switch state {
         case .needsYou: 0
@@ -39,8 +34,6 @@ struct ClaudeSession: Identifiable, Equatable {
 @Observable
 final class ClaudeSessionBoard {
     private(set) var sessions: [ClaudeSession] = []
-
-    var waitingCount: Int { sessions.filter(\.isWaitingOnYou).count }
 
     private static let maxSessions = 10
 

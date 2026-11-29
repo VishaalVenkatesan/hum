@@ -35,10 +35,6 @@ struct MenuBarLabel: View {
             if let trackText {
                 Text(trackText)
             }
-            if app.claudeAlerts.board.waitingCount > 0 {
-                Text("◼ \(app.claudeAlerts.board.waitingCount)")
-                    .monospacedDigit()
-            }
         }
         .task { app.start() }
         .onChange(of: hotKeysEnabled, initial: true) { _, enabled in
