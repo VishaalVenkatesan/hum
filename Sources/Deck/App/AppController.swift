@@ -25,6 +25,7 @@ final class AppController {
 
     @ObservationIgnored private let hud = HUDController()
     @ObservationIgnored private let toasts = ToastController()
+    @ObservationIgnored private let keyboardClean = KeyboardCleanController()
     @ObservationIgnored private let nowPlayingBridge = NowPlayingBridge()
     @ObservationIgnored private var didStart = false
     @ObservationIgnored private var callSnapshot: CallSnapshot?
@@ -160,6 +161,16 @@ final class AppController {
             guard let hex = await ColorPicker.pick() else { return }
             lastPickedColor = hex
             hud.show(symbol: "eyedropper.full", title: "\(hex) copied")
+        }
+    }
+
+    func cleanKeyboard() {
+        switch keyboardClean.start() {
+        case .locked: break
+        case .needsPermission:
+            Accessibility.requestAccess()
+            hud.show(symbol: "lock.fill", title: "Allow Deck in Accessibility settings")
+        case .failed: hud.show(symbol: "exclamationmark.triangle.fill", title: "Couldn't lock the keyboard")
         }
     }
 

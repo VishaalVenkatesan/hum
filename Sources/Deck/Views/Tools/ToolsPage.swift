@@ -69,6 +69,8 @@ private struct QuickActionsSection: View {
                 CardDivider()
                 ToolRow(title: "Clear notifications", detail: "Dismiss every banner", shortcut: "⌃⌥N", action: app.clearNotifications)
                 CardDivider()
+                ToolRow(title: "Clean keyboard", detail: "Lock keys while you wipe it", shortcut: nil, action: app.cleanKeyboard)
+                CardDivider()
                 ToolRow(title: "Eject all disks", detail: "External drives and images", shortcut: nil, action: app.ejectAll)
                 CardDivider()
                 ToolRow(title: app.micMutedFrom == nil ? "Mute microphone" : "Unmute microphone", detail: app.micMutedFrom == nil ? "Input volume to zero" : "Muted · restores your level", shortcut: "⌃⌥K", action: app.toggleMic)
