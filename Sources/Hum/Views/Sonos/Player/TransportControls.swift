@@ -23,21 +23,21 @@ struct TransportRow: View {
             Spacer()
 
             Button { store.previous(group) } label: {
-                Image(systemName: "backward.fill").font(.system(size: 18)).frame(width: 36, height: 36)
+                Image(systemName: "backward.fill").font(.system(size: 18)).frame(width: 40, height: 40)
             }
 
             Button { store.togglePlayback(group) } label: {
                 Image(systemName: nowPlaying.state.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 18, weight: .bold))
-                    .foregroundStyle(Brutal.background)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Theme.background)
                     .contentTransition(.symbolEffect(.replace))
-                    .frame(width: 52, height: 40)
-                    .background(Brutal.accent)
+                    .frame(width: 44, height: 44)
+                    .background(Theme.ink, in: Circle())
             }
             .padding(.horizontal, 10)
 
             Button { store.next(group) } label: {
-                Image(systemName: "forward.fill").font(.system(size: 18)).frame(width: 36, height: 36)
+                Image(systemName: "forward.fill").font(.system(size: 18)).frame(width: 40, height: 40)
             }
 
             Spacer()
@@ -76,10 +76,9 @@ private struct ModeButton: View {
                 .font(.system(size: 13, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 30, height: 30)
-                .foregroundStyle(isOn && isEnabled ? Brutal.background : Brutal.ink)
-                .background(isOn && isEnabled ? Brutal.ink : .clear)
-                .overlay(Rectangle().strokeBorder(Brutal.line, lineWidth: Brutal.hairline))
-                .opacity(isEnabled ? (isOn ? 1 : 0.7) : 0.25)
+                .foregroundStyle(isOn && isEnabled ? Theme.accent : Theme.secondary)
+                .background(isOn && isEnabled ? Theme.accent.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous))
+                .opacity(isEnabled ? 1 : 0.3)
         }
         .disabled(!isEnabled)
         .help(help)
@@ -136,11 +135,11 @@ struct SourceBadge: View {
                 }
                 Text(title)
             }
-            .font(Brutal.label(9))
-            .textCase(.uppercase)
-            .padding(.horizontal, 6)
+            .font(Theme.text(11, .medium))
+            .foregroundStyle(Theme.secondary)
+            .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .overlay(Rectangle().strokeBorder(Brutal.line, lineWidth: Brutal.hairline))
+            .background(Theme.control, in: Capsule())
             .transition(.opacity.combined(with: .scale(scale: 0.9)))
         }
     }
@@ -152,16 +151,16 @@ private struct QualityBadge: View {
     var body: some View {
         HStack(spacing: 4) {
             if quality.isHiRes {
-                Text("HI-RES")
-                    .font(.system(size: 8, weight: .heavy))
-                    .padding(.horizontal, 4)
+                Text("Hi-Res")
+                    .font(Theme.text(10, .semibold))
+                    .padding(.horizontal, 5)
                     .padding(.vertical, 1)
-                    .background(Brutal.accent)
-                    .foregroundStyle(Brutal.background)
+                    .foregroundStyle(Theme.accent)
+                    .background(Theme.accent.opacity(0.16), in: Capsule())
             }
             Text(quality.label)
-                .font(Brutal.mono(10))
-                .opacity(0.6)
+                .font(Theme.numeric(11))
+                .foregroundStyle(Theme.tertiary)
         }
         .help(quality.isHiRes ? "High-resolution audio" : "CD-quality audio")
     }

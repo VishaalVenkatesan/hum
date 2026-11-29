@@ -5,29 +5,25 @@ struct PortsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            BrutalHeader(title: "Listening ports", trailing: scanner.ports.isEmpty ? nil : "\(scanner.ports.count)")
+            SectionHeader(title: "Listening ports", trailing: scanner.ports.isEmpty ? nil : "\(scanner.ports.count)")
             VStack(spacing: 0) {
                 if scanner.ports.isEmpty {
-                    Text(scanner.isScanning ? "Scanning…" : "Nothing of yours is listening.")
-                        .font(Brutal.mono(11))
-                        .foregroundStyle(Brutal.dim)
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    EmptyRowText(text: scanner.isScanning ? "Scanning…" : "Nothing of yours is listening.")
                 } else {
                     ForEach(scanner.ports) { port in
                         PortRow(port: port) { Task { await scanner.kill(port) } }
                         if port.id != scanner.ports.last?.id {
-                            ToolDivider()
+                            CardDivider()
                         }
                     }
                 }
             }
-            .brutalBox()
+            .card()
             HStack {
-                BrutalNote(text: "Dev servers and anything else you started. Kill sends a normal quit signal.")
+                FootnoteText(text: "Dev servers and anything else you started. Kill sends a normal quit signal.")
                 Spacer(minLength: 8)
                 Button("Rescan") { Task { await scanner.scan() } }
-                    .buttonStyle(BrutalButtonStyle())
+                    .buttonStyle(HumButtonStyle())
                     .disabled(scanner.isScanning)
             }
         }
@@ -42,26 +38,26 @@ private struct PortRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(":\(port.port)")
-                .font(Brutal.label(13))
-                .foregroundStyle(Brutal.accent)
+                .font(Theme.numeric(14, .semibold))
+                .foregroundStyle(Theme.accent)
                 .frame(width: 64, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(port.command)
-                    .font(Brutal.mono(12, .semibold))
+                    .font(Theme.text(13, .medium))
                     .lineLimit(1)
                 Text("pid \(port.pid)")
-                    .font(Brutal.mono(10))
-                    .foregroundStyle(Brutal.dim)
+                    .font(Theme.numeric(11))
+                    .foregroundStyle(Theme.tertiary)
             }
             Spacer()
             if let url = URL(string: "http://localhost:\(port.port)") {
                 Button("Open") { NSWorkspace.shared.open(url) }
-                    .buttonStyle(BrutalButtonStyle())
+                    .buttonStyle(HumButtonStyle())
             }
             Button("Kill", action: onKill)
-                .buttonStyle(BrutalButtonStyle(kind: .danger))
+                .buttonStyle(HumButtonStyle(kind: .danger))
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
     }
 }

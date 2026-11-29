@@ -6,7 +6,7 @@ struct RoomsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                BrutalHeader(title: "Rooms")
+                SectionHeader(title: "Rooms")
                 GroupingMenu()
             }
 
@@ -52,10 +52,10 @@ private struct RoomRow: View {
                 )
                 .overlay(alignment: .topTrailing) {
                     if store.isPlaying(group) {
-                        Rectangle()
-                            .fill(Brutal.accent)
+                        Circle()
+                            .fill(Theme.accent)
                             .frame(width: 8, height: 8)
-                            .overlay(Rectangle().strokeBorder(Brutal.background, lineWidth: 2))
+                            .overlay(Circle().strokeBorder(Theme.background, lineWidth: 2))
                             .offset(x: 2, y: -2)
                             .transition(.scale)
                     }
@@ -66,7 +66,8 @@ private struct RoomRow: View {
                         expanded.toggle()
                     } label: {
                         Image(systemName: "chevron.right")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(Theme.secondary)
                             .rotationEffect(.degrees(expanded ? 90 : 0))
                             .frame(width: 22, height: 34)
                             .contentShape(Rectangle())
@@ -114,7 +115,8 @@ private struct GroupingMenu: View {
         } label: {
             Image(systemName: "rectangle.3.group")
                 .font(.system(size: 12))
-                .foregroundStyle(Brutal.dim)
+                .foregroundStyle(Theme.secondary)
+                .padding(.trailing, 4)
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)

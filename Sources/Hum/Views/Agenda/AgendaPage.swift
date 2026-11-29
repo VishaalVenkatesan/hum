@@ -8,25 +8,21 @@ struct AgendaPage: View {
             VStack(alignment: .leading, spacing: 18) {
                 AgendaComposer()
                 VStack(alignment: .leading, spacing: 8) {
-                    BrutalHeader(title: "Build later", trailing: agenda.items.isEmpty ? nil : "\(agenda.items.count)")
+                    SectionHeader(title: "Build later", trailing: agenda.items.isEmpty ? nil : "\(agenda.items.count)")
                     VStack(spacing: 0) {
                         if agenda.items.isEmpty {
-                            Text("Nothing saved for later.")
-                                .font(Brutal.mono(11))
-                                .foregroundStyle(Brutal.dim)
-                                .padding(12)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                            EmptyRowText(text: "Nothing saved for later.")
                         } else {
                             ForEach(agenda.items) { item in
                                 AgendaRow(item: item)
                                 if item.id != agenda.items.last?.id {
-                                    ToolDivider()
+                                    CardDivider()
                                 }
                             }
                         }
                     }
-                    .brutalBox()
-                    BrutalNote(text: "Shared with Lester. Build starts a session for it now.")
+                    .card()
+                    FootnoteText(text: "Shared with Lester. Build starts a session for it now.")
                 }
             }
             .padding(12)
@@ -48,17 +44,17 @@ private struct AgendaComposer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            BrutalHeader(title: "Save for later")
+            SectionHeader(title: "Save for later")
             HStack(spacing: 8) {
-                TextField("", text: $text, prompt: Text("Something to build…").foregroundStyle(Brutal.dim))
+                TextField("", text: $text, prompt: Text("Something to build…").foregroundStyle(Theme.tertiary))
                     .textFieldStyle(.plain)
-                    .font(Brutal.mono(12))
+                    .font(Theme.text(13))
                     .padding(.horizontal, 10)
-                    .frame(minHeight: 30)
-                    .brutalBox()
+                    .frame(minHeight: 26)
+                    .card(radius: Theme.controlRadius)
                     .onSubmit(submit)
                 Button("Add", action: submit)
-                    .buttonStyle(BrutalButtonStyle(kind: .primary))
+                    .buttonStyle(HumButtonStyle(kind: .primary))
                     .disabled(!canAdd)
             }
         }

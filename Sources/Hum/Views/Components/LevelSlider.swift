@@ -21,20 +21,22 @@ struct LevelSlider: View {
             let width = proxy.size.width
             let fillWidth = width * fraction
 
+            let shape = RoundedRectangle(cornerRadius: height > 30 ? 9 : 7, style: .continuous)
+
             ZStack(alignment: .leading) {
+                shape.fill(isHovering ? Theme.control : Theme.surface)
                 Rectangle()
-                    .fill(isHovering ? Brutal.line : Brutal.surface)
-                Rectangle()
-                    .fill(muted ? Brutal.dim : Brutal.accent)
+                    .fill(muted ? Theme.tertiary : Theme.ink.opacity(0.88))
                     .frame(width: fillWidth)
-                label(color: Brutal.ink)
-                label(color: Brutal.background)
+                label(primary: Theme.ink, secondary: Theme.secondary)
+                label(primary: Theme.background, secondary: Theme.background.opacity(0.65))
                     .mask(alignment: .leading) {
                         Rectangle().frame(width: fillWidth)
                     }
             }
-            .overlay(Rectangle().strokeBorder(Brutal.line, lineWidth: Brutal.border))
-            .contentShape(Rectangle())
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Theme.line, lineWidth: 1))
+            .contentShape(shape)
             .gesture(drag(width: width))
             .onHover { isHovering = $0 }
         }
@@ -52,21 +54,22 @@ struct LevelSlider: View {
         }
     }
 
-    private func label(color: Color) -> some View {
+    private func label(primary: Color, secondary: Color) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
+                .font(.system(size: height > 30 ? 12 : 11, weight: .medium))
                 .frame(width: 18)
                 .contentTransition(.symbolEffect(.replace))
             Text(title)
-                .textCase(.uppercase)
+                .font(Theme.text(height > 30 ? 13 : 12, .medium))
                 .lineLimit(1)
             Spacer(minLength: 4)
-            Text(muted ? "MUTE" : String(format: "%03d", level))
-
+            Text(muted ? "Muted" : "\(level)")
+                .font(Theme.numeric(height > 30 ? 12 : 11))
+                .foregroundStyle(secondary)
         }
-        .font(Brutal.label(height > 30 ? 11 : 10))
         .padding(.horizontal, 12)
-        .foregroundStyle(color)
+        .foregroundStyle(primary)
     }
 
     private func drag(width: CGFloat) -> some Gesture {

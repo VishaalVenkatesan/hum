@@ -5,34 +5,35 @@ struct StatsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            BrutalHeader(title: "Live", trailing: "EVERY 2S")
+            SectionHeader(title: "Live", trailing: "Every 2s")
             VStack(spacing: 0) {
                 MeterRow(title: "CPU", value: String(format: "%.0f%%", stats.cpuPercent), fraction: stats.cpuPercent / 100)
-                ToolDivider()
+                CardDivider()
                 MeterRow(
                     title: "Memory",
                     value: "\(Self.bytes(Int64(stats.memoryUsed))) / \(Self.bytes(Int64(stats.memoryTotal)))",
                     fraction: Double(stats.memoryUsed) / Double(max(stats.memoryTotal, 1))
                 )
-                ToolDivider()
+                CardDivider()
                 MeterRow(
                     title: "Disk",
                     value: "\(Self.bytes(stats.diskFree)) free",
                     fraction: 1 - Double(stats.diskFree) / Double(max(stats.diskTotal, 1))
                 )
                 if let battery = stats.battery {
-                    ToolDivider()
+                    CardDivider()
                     MeterRow(title: "Battery", value: batteryText(battery), fraction: Double(battery.percent) / 100)
                 }
-                ToolDivider()
+                CardDivider()
                 HStack {
-                    Text("UPTIME").font(Brutal.label(11))
+                    Text("Uptime").font(Theme.text(13))
                     Spacer()
-                    Text(Self.uptime(stats.uptime)).font(Brutal.mono(11)).foregroundStyle(Brutal.dim)
+                    Text(Self.uptime(stats.uptime)).font(Theme.numeric(12)).foregroundStyle(Theme.secondary)
                 }
-                .padding(10)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
             }
-            .brutalBox()
+            .card()
         }
         .task {
             while !Task.isCancelled {
@@ -70,22 +71,23 @@ private struct MeterRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(title.uppercased()).font(Brutal.label(11))
+                Text(title).font(Theme.text(13))
                 Spacer()
-                Text(value).font(Brutal.mono(11)).foregroundStyle(Brutal.dim).lineLimit(1)
+                Text(value).font(Theme.numeric(12)).foregroundStyle(Theme.secondary).lineLimit(1)
             }
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
-                    Rectangle().fill(Brutal.line)
-                    Rectangle()
-                        .fill(clamped > 0.85 ? Brutal.alert : Brutal.accent)
+                    Capsule().fill(Theme.track)
+                    Capsule()
+                        .fill(clamped > 0.85 ? Theme.danger : Theme.accent)
                         .frame(width: proxy.size.width * clamped)
                 }
             }
-            .frame(height: 6)
+            .frame(height: 5)
             .animation(.easeOut(duration: 0.3), value: clamped)
         }
-        .padding(10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
     }
 }
 
@@ -94,29 +96,30 @@ struct NetworkSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            BrutalHeader(title: "Network")
+            SectionHeader(title: "Network")
             VStack(spacing: 0) {
                 ForEach(network.localAddresses, id: \.interface) { entry in
                     AddressRow(label: entry.interface, address: entry.address)
-                    ToolDivider()
+                    CardDivider()
                 }
                 HStack(spacing: 10) {
-                    Text("PUBLIC").font(Brutal.label(11)).frame(width: 64, alignment: .leading)
+                    Text("Public").font(Theme.text(13)).foregroundStyle(Theme.secondary).frame(width: 64, alignment: .leading)
                     if let address = network.publicAddress {
-                        Text(address).font(Brutal.mono(12, .semibold)).textSelection(.enabled)
+                        Text(address).font(Theme.numeric(13, .medium)).textSelection(.enabled)
                         Spacer()
                         CopyButton(text: address)
                     } else {
                         Spacer()
                         Button(network.isFetchingPublic ? "…" : "Look up") { Task { await network.fetchPublic() } }
-                            .buttonStyle(BrutalButtonStyle(kind: .primary))
+                            .buttonStyle(HumButtonStyle(kind: .primary))
                             .disabled(network.isFetchingPublic)
                     }
                 }
-                .padding(10)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
             }
-            .brutalBox()
-            BrutalNote(text: "Public IP is looked up only when you ask, via api.ipify.org.")
+            .card()
+            FootnoteText(text: "Public IP is looked up only when you ask, via api.ipify.org.")
         }
         .task { network.refreshLocal() }
     }
@@ -128,12 +131,13 @@ private struct AddressRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(label.uppercased()).font(Brutal.label(11)).frame(width: 64, alignment: .leading)
-            Text(address).font(Brutal.mono(12, .semibold)).textSelection(.enabled)
+            Text(label).font(Theme.text(13)).foregroundStyle(Theme.secondary).frame(width: 64, alignment: .leading)
+            Text(address).font(Theme.numeric(13, .medium)).textSelection(.enabled)
             Spacer()
             CopyButton(text: address)
         }
-        .padding(10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
     }
 }
 
@@ -151,6 +155,6 @@ struct CopyButton: View {
                 copied = false
             }
         }
-        .buttonStyle(BrutalButtonStyle())
+        .buttonStyle(HumButtonStyle())
     }
 }

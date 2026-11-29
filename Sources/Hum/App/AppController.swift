@@ -45,7 +45,7 @@ final class AppController {
         callMonitor.start()
         claudeAlerts.present = { [weak self] toast in self?.toasts.show(toast) }
         timer.onFinish = { [weak self] label in
-            self?.toasts.show(Toast(tag: "TIMER", title: "Time's up", body: label, tone: .info, lifetime: .seconds(20), action: nil))
+            self?.toasts.show(Toast(tag: "Timer", title: "Time's up", body: label, tone: .info, lifetime: .seconds(20), action: nil))
         }
         claudeAlerts.start()
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()

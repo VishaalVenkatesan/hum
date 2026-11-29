@@ -7,29 +7,25 @@ struct SessionBoardView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            BrutalHeader(title: "Sessions", trailing: board.waitingCount > 0 ? "\(board.waitingCount) WAITING ON YOU" : nil)
+            SectionHeader(title: "Sessions", trailing: board.waitingCount > 0 ? "\(board.waitingCount) waiting on you" : nil)
             if board.sessions.isEmpty {
-                Text("No sessions yet. Start Claude in a terminal and it shows up here, live.")
-                    .font(Brutal.mono(11))
-                    .foregroundStyle(Brutal.dim)
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .brutalBox()
+                EmptyRowText(text: "No sessions yet. Start Claude in a terminal and it shows up here, live.")
+                    .card()
             } else {
                 VStack(spacing: 0) {
                     ForEach(board.sessions) { session in
                         SessionRow(session: session, onJump: { alerts.jump(to: session.id) }, onDismiss: { board.dismiss(session.id) })
                         if session.id != board.sessions.last?.id {
-                            Rectangle().fill(Brutal.line).frame(height: Brutal.hairline)
+                            CardDivider()
                         }
                     }
                 }
-                .brutalBox()
+                .card()
                 if board.waitingCount > 0 {
                     HStack {
                         Spacer()
                         Button("Clear finished", action: board.clearFinished)
-                            .buttonStyle(BrutalButtonStyle())
+                            .buttonStyle(HumButtonStyle())
                     }
                 }
             }
@@ -49,7 +45,7 @@ private struct SessionRow: View {
             StateTag(state: session.state)
             VStack(alignment: .leading, spacing: 2) {
                 Text(session.project)
-                    .font(Brutal.mono(12, .semibold))
+                    .font(Theme.text(13, .medium))
                     .lineLimit(1)
                     .truncationMode(.middle)
                 StateDetail(state: session.state)
@@ -57,21 +53,16 @@ private struct SessionRow: View {
             Spacer(minLength: 6)
             if canJump {
                 Button("Jump", action: onJump)
-                    .buttonStyle(BrutalButtonStyle(kind: session.isWaitingOnYou ? .primary : .plain))
+                    .buttonStyle(HumButtonStyle(kind: session.isWaitingOnYou ? .primary : .plain))
                     .help("Bring this session's terminal to the front")
             }
             if session.isWaitingOnYou {
-                Button(action: onDismiss) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 10, weight: .bold))
-                        .frame(width: 22, height: 28)
-                }
-                .buttonStyle(PressableStyle())
-                .help("Dismiss")
+                RemoveButton(isVisible: true, action: onDismiss)
+                    .help("Dismiss")
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
     }
 }
 
@@ -79,34 +70,33 @@ private struct StateTag: View {
     let state: ClaudeSession.State
 
     var body: some View {
-        Text(title)
-            .font(Brutal.label(9))
-            .frame(width: 60, height: 20)
-            .foregroundStyle(isWorking ? Brutal.ink : Brutal.background)
-            .background(fill)
-            .overlay(Rectangle().strokeBorder(isWorking ? Brutal.dim : fill, lineWidth: Brutal.hairline))
-    }
-
-    private var isWorking: Bool {
-        if case .working = state { return true }
-        return false
+        HStack(spacing: 5) {
+            Circle()
+                .fill(color)
+                .frame(width: 7, height: 7)
+            Text(title)
+                .font(Theme.text(11, .medium))
+                .foregroundStyle(color)
+        }
+        .frame(width: 78, alignment: .leading)
     }
 
     private var title: String {
         switch state {
-        case .working: "WORKING"
-        case .done: "DONE"
-        case .needsYou(.question, _): "ASK"
-        case .needsYou: "PERMIT"
-        case .failed: "ERROR"
+        case .working: "Working"
+        case .done: "Done"
+        case .needsYou(.question, _): "Question"
+        case .needsYou: "Permission"
+        case .failed: "Error"
         }
     }
 
-    private var fill: Color {
+    private var color: Color {
         switch state {
-        case .working: .clear
-        case .done: Brutal.accent
-        case .needsYou, .failed: Brutal.alert
+        case .working: Theme.secondary
+        case .done: Theme.success
+        case .needsYou: Theme.warning
+        case .failed: Theme.danger
         }
     }
 }
@@ -129,8 +119,8 @@ private struct StateDetail: View {
                 Text("waiting ") + Text(at, style: .relative)
             }
         }
-        .font(Brutal.mono(10))
-        .foregroundStyle(Brutal.dim)
+        .font(Theme.text(11))
+        .foregroundStyle(Theme.secondary)
         .lineLimit(1)
     }
 

@@ -29,12 +29,11 @@ struct RoomPickerMenu: View {
                         .opacity(0.7)
                 }
             }
-            .font(Brutal.label(10))
-            .textCase(.uppercase)
-            .foregroundStyle(Brutal.background)
-            .padding(.horizontal, 8)
+            .font(Theme.text(12, .medium))
+            .foregroundStyle(Theme.ink)
+            .padding(.horizontal, 9)
             .padding(.vertical, 4)
-            .background(Brutal.ink)
+            .background(Theme.control, in: Capsule())
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)

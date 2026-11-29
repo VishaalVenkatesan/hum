@@ -10,10 +10,10 @@ struct SoundSettingsView: View {
                 Button(action: onBack) {
                     HStack(spacing: 4) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Theme.accent)
                         Text("Sound")
-                            .font(Brutal.label(12))
-                            .textCase(.uppercase)
+                            .font(Theme.text(14, .semibold))
                     }
                     .contentShape(Rectangle())
                 }
@@ -47,17 +47,17 @@ private struct SpeakerSoundCard: View {
             HStack {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(member.name)
-                        .font(Brutal.label(12))
+                        .font(Theme.text(13, .semibold))
                     if let subtitle {
                         Text(subtitle)
-                            .font(Brutal.mono(10))
-                            .foregroundStyle(Brutal.dim)
+                            .font(Theme.text(11))
+                            .foregroundStyle(Theme.secondary)
                     }
                 }
                 Spacer()
                 if store.sound[member.id] != nil && store.sound[member.id] != .flat {
                     Button("Reset") { store.resetSound(for: member) }
-                        .buttonStyle(BrutalButtonStyle())
+                        .buttonStyle(HumButtonStyle())
                         .transition(.opacity)
                 }
             }
@@ -67,12 +67,12 @@ private struct SpeakerSoundCard: View {
                 EQRow(title: "Treble", value: settings.treble) { store.setTreble($0, for: member) }
                 Toggle(isOn: Binding(get: { settings.loudness }, set: { store.setLoudness($0, for: member) })) {
                     Text("Loudness")
-                        .font(Brutal.mono(12))
+                        .font(Theme.text(13))
                 }
-                .toggleStyle(BrutalToggleStyle())
+                .toggleStyle(HumToggleStyle())
 
                 if let info = store.speakerInfo[member.id] {
-                    Rectangle().fill(Brutal.line).frame(height: Brutal.hairline)
+                    CardDivider()
                     SwitchRow(title: "Status Light", isOn: info.statusLight) { store.setStatusLight($0, for: member) }
                     SwitchRow(title: "Lock Touch Controls", isOn: info.buttonsLocked) { store.setButtonsLocked($0, for: member) }
                 }
@@ -83,7 +83,7 @@ private struct SpeakerSoundCard: View {
             }
         }
         .padding(12)
-        .brutalBox()
+        .card()
         .animation(.easeOut(duration: 0.2), value: store.sound[member.id])
         .task {
             async let sound: Void = store.loadSound(for: member)
@@ -105,10 +105,10 @@ private struct PlaybackCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Crossfade")
-                .font(Brutal.label(12))
+                .font(Theme.text(13, .semibold))
             Text("Blend the end of one song into the next.")
-                .font(Brutal.mono(10))
-                .foregroundStyle(Brutal.dim)
+                .font(Theme.text(11))
+                .foregroundStyle(Theme.secondary)
             ForEach(store.groups) { group in
                 SwitchRow(title: group.name, isOn: store.nowPlaying[group.id]?.crossfade ?? false) {
                     store.setCrossfade($0, for: group)
@@ -117,7 +117,7 @@ private struct PlaybackCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .brutalBox()
+        .card()
     }
 }
 
@@ -129,9 +129,9 @@ private struct SwitchRow: View {
     var body: some View {
         Toggle(isOn: Binding(get: { isOn }, set: onChange)) {
             Text(title)
-                .font(Brutal.mono(12))
+                .font(Theme.text(13))
         }
-        .toggleStyle(BrutalToggleStyle())
+        .toggleStyle(HumToggleStyle())
     }
 }
 
@@ -143,12 +143,12 @@ private struct EQRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(title)
-                .font(Brutal.mono(12))
+                .font(Theme.text(13))
                 .frame(width: 48, alignment: .leading)
             CenteredBar(value: value, range: 10, onChange: onChange)
             Text(value > 0 ? "+\(value)" : "\(value)")
-                .font(Brutal.mono(11))
-                .foregroundStyle(Brutal.dim)
+                .font(Theme.numeric(12))
+                .foregroundStyle(Theme.secondary)
                 .frame(width: 24, alignment: .trailing)
         }
     }
@@ -165,17 +165,17 @@ private struct CenteredBar: View {
             let mid = width / 2
             let offset = CGFloat(value) / CGFloat(range) * mid
             ZStack(alignment: .leading) {
-                Rectangle().fill(Brutal.line)
+                Capsule().fill(Theme.track)
                 Rectangle()
-                    .fill(Brutal.accent)
+                    .fill(Theme.accent)
                     .frame(width: abs(offset))
                     .offset(x: offset >= 0 ? mid : mid + offset)
                 Rectangle()
-                    .fill(Brutal.ink)
-                    .frame(width: 1.5, height: 12)
+                    .fill(Theme.secondary)
+                    .frame(width: 1.5, height: 10)
                     .offset(x: mid - 0.75)
             }
-            .frame(height: 6)
+            .frame(height: 5)
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(

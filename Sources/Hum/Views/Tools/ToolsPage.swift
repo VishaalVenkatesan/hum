@@ -8,7 +8,16 @@ enum ToolsTab: String, CaseIterable, Identifiable {
     case dev
 
     var id: String { rawValue }
-    var title: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .quick: "Quick"
+        case .stats: "Stats"
+        case .clip: "Clipboard"
+        case .timer: "Timer"
+        case .dev: "Dev"
+        }
+    }
 }
 
 struct ToolsPage: View {
@@ -16,7 +25,7 @@ struct ToolsPage: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            BrutalSegmented(options: ToolsTab.allCases, selection: $tab, title: \.title)
+            SegmentedPicker(options: ToolsTab.allCases, selection: $tab, title: \.title)
                 .padding(12)
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -53,21 +62,21 @@ private struct QuickActionsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            BrutalHeader(title: "Quick actions")
+            SectionHeader(title: "Quick actions")
             VStack(spacing: 0) {
                 ToolRow(title: "Pick color", detail: app.lastPickedColor.map { "Last: \($0) · copied" } ?? "Eyedropper, copies hex", shortcut: "⌃⌥C", action: app.pickColor)
-                ToolDivider()
+                CardDivider()
                 ToolRow(title: "Swap main display", detail: "Laptop ⇄ monitor", shortcut: "⌃⌥D", action: app.toggleMainDisplay)
-                ToolDivider()
+                CardDivider()
                 ToolRow(title: "Clear notifications", detail: "Dismiss every banner", shortcut: "⌃⌥N", action: app.clearNotifications)
-                ToolDivider()
+                CardDivider()
                 ToolRow(title: "Eject all disks", detail: "External drives and images", shortcut: nil, action: app.ejectAll)
-                ToolDivider()
+                CardDivider()
                 ToolRow(title: app.micMutedFrom == nil ? "Mute microphone" : "Unmute microphone", detail: app.micMutedFrom == nil ? "Input volume to zero" : "Muted · restores your level", shortcut: "⌃⌥K", action: app.toggleMic)
-                ToolDivider()
+                CardDivider()
                 ToolRow(title: "Lock screen", detail: "Sleep display now", shortcut: "⌃⌥L") { Task { await QuickCommands.lockScreen() } }
             }
-            .brutalBox()
+            .card()
         }
     }
 }
@@ -77,23 +86,24 @@ private struct SystemSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            BrutalHeader(title: "System")
+            SectionHeader(title: "System")
             VStack(spacing: 0) {
                 toggle("Dark mode", isOn: system.isDarkMode) { await system.setDarkMode($0) }
-                ToolDivider()
+                CardDivider()
                 toggle("Hide desktop icons", isOn: system.desktopIconsHidden) { await system.setDesktopIconsHidden($0) }
-                ToolDivider()
+                CardDivider()
                 toggle("Show hidden files", isOn: system.hiddenFilesShown) { await system.setHiddenFilesShown($0) }
             }
-            .brutalBox()
-            BrutalNote(text: "Desktop icons and hidden files restart Finder.")
+            .card()
+            FootnoteText(text: "Desktop icons and hidden files restart Finder.")
         }
     }
 
     private func toggle(_ title: String, isOn: Bool, set: @escaping @MainActor (Bool) async -> Void) -> some View {
         Toggle(title, isOn: Binding(get: { isOn }, set: { value in Task { await set(value) } }))
-            .toggleStyle(BrutalToggleStyle())
-            .padding(10)
+            .toggleStyle(HumToggleStyle())
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
     }
 }
 
@@ -105,29 +115,24 @@ struct ToolRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title.uppercased())
-                    .font(Brutal.label(12))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(Theme.text(13))
                 Text(detail)
-                    .font(Brutal.mono(10))
-                    .foregroundStyle(Brutal.dim)
+                    .font(Theme.text(11))
+                    .foregroundStyle(Theme.secondary)
                     .lineLimit(1)
             }
             Spacer()
             if let shortcut {
                 Text(shortcut)
-                    .font(Brutal.mono(11))
-                    .foregroundStyle(Brutal.dim)
+                    .font(Theme.text(12))
+                    .foregroundStyle(Theme.tertiary)
             }
             Button("Run", action: action)
-                .buttonStyle(BrutalButtonStyle(kind: .primary))
+                .buttonStyle(HumButtonStyle())
         }
-        .padding(10)
-    }
-}
-
-struct ToolDivider: View {
-    var body: some View {
-        Rectangle().fill(Brutal.line).frame(height: Brutal.hairline)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
     }
 }

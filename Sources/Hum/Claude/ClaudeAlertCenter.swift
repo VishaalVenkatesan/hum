@@ -80,10 +80,10 @@ final class ClaudeAlertCenter {
     private func toast(for session: ClaudeSession, kind: ClaudeEventKind, body: String) -> Toast {
         let tone: Toast.Tone = kind == .done ? .good : .alert
         let tag: String = switch kind {
-        case .done: "DONE"
-        case .question: "ASK"
-        case .failed: "ERROR"
-        default: "PERMIT"
+        case .done: "Done"
+        case .question: "Question"
+        case .failed: "Error"
+        default: "Permission"
         }
         let id = session.id
         var action: (@MainActor () -> Void)?

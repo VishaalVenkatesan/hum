@@ -35,7 +35,7 @@ private struct SonosMainPage: View {
                     .padding(.vertical, 36)
                     .frame(maxWidth: .infinity)
             }
-            Rectangle().fill(Brutal.line).frame(height: Brutal.border)
+            Rectangle().fill(Theme.line).frame(height: 1)
             SonosBottomBar(onOpenSound: onOpenSound)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
@@ -50,22 +50,24 @@ private struct SonosEmptyState: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Text(store.isDiscovering ? "SCANNING…" : "NO SPEAKERS")
-                .font(Brutal.label(16))
-                .tracking(2)
+            Image(systemName: store.isDiscovering ? "dot.radiowaves.left.and.right" : "hifispeaker.2")
+                .font(.system(size: 28, weight: .light))
+                .foregroundStyle(Theme.tertiary)
+            Text(store.isDiscovering ? "Looking for speakers…" : "No speakers found")
+                .font(Theme.text(15, .semibold))
             Text(store.isDiscovering ? "Listening for Sonos on this network." : store.issue?.message ?? "Listening for Sonos on this network.")
-                .font(Brutal.mono(11))
-                .foregroundStyle(Brutal.dim)
+                .font(Theme.text(12))
+                .foregroundStyle(Theme.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
             if !store.isDiscovering {
                 HStack(spacing: 8) {
                     if store.issue == .localNetworkBlocked, let url = Self.localNetworkSettings {
                         Button("Open Settings") { NSWorkspace.shared.open(url) }
-                            .buttonStyle(BrutalButtonStyle(kind: .primary))
+                            .buttonStyle(HumButtonStyle(kind: .primary))
                     }
                     Button("Try Again") { Task { await store.rediscover() } }
-                        .buttonStyle(BrutalButtonStyle())
+                        .buttonStyle(HumButtonStyle())
                 }
             }
         }
@@ -79,18 +81,17 @@ private struct SonosBottomBar: View {
     var body: some View {
         HStack(spacing: 8) {
             SleepTimerMenu()
-            Button("EQ", action: onOpenSound)
-                .buttonStyle(BrutalButtonStyle())
+            Button("Sound", action: onOpenSound)
+                .buttonStyle(HumButtonStyle())
                 .disabled(store.allMembers.isEmpty)
                 .help("Bass, treble and loudness")
             Spacer()
             if store.isDiscovering {
-                Text("SCAN…")
-                    .font(Brutal.label(10))
-                    .foregroundStyle(Brutal.dim)
+                ProgressView()
+                    .controlSize(.small)
             }
             Button("Rescan") { Task { await store.rediscover() } }
-                .buttonStyle(BrutalButtonStyle())
+                .buttonStyle(HumButtonStyle())
                 .help("Search for speakers again")
         }
     }

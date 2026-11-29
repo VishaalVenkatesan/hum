@@ -67,7 +67,7 @@ final class AgendaStore {
         let failure = await LesterCLI.agenda(action, argument)
         reload()
         guard let failure else { return true }
-        present?(Toast(tag: "AGENDA", title: "Couldn't \(action.rawValue) that", body: failure.message, tone: .alert, lifetime: .seconds(8), action: nil))
+        present?(Toast(tag: "Agenda", title: "Couldn't \(action.rawValue) that", body: failure.message, tone: .alert, lifetime: .seconds(8), action: nil))
         return false
     }
 

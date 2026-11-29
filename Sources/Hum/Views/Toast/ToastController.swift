@@ -71,7 +71,7 @@ final class ToastController {
         hosting.layoutSubtreeIfNeeded()
         let size = NSSize(width: Self.width, height: hosting.fittingSize.height)
         let frame = screen.visibleFrame
-        panel.setFrame(NSRect(x: frame.maxX - size.width - 12, y: frame.maxY - size.height - 12, width: size.width, height: size.height), display: true)
+        panel.setFrame(NSRect(x: frame.maxX - size.width - 2, y: frame.maxY - size.height - 2, width: size.width, height: size.height), display: true)
         panel.orderFrontRegardless()
     }
 
@@ -107,11 +107,12 @@ struct ToastStack: View {
     let onClose: (UUID) -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             ForEach(model.toasts) { toast in
                 ToastCard(toast: toast, onActivate: { onActivate(toast) }, onClose: { onClose(toast.id) })
             }
         }
+        .padding(.vertical, 10)
         .frame(width: 340)
         .environment(\.colorScheme, .dark)
     }
@@ -126,47 +127,47 @@ private struct ToastCard: View {
 
     private var toneColor: Color {
         switch toast.tone {
-        case .good: Brutal.accent
-        case .alert: Brutal.alert
-        case .info: Brutal.ink
+        case .good: Theme.success
+        case .alert: Theme.warning
+        case .info: Theme.accent
         }
     }
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Text(toast.tag)
-                .font(Brutal.label(9))
-                .frame(width: 56, height: 20)
-                .foregroundStyle(Brutal.background)
-                .background(toneColor)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(toast.title)
-                    .font(Brutal.mono(12, .bold))
-                    .foregroundStyle(Brutal.ink)
-                    .lineLimit(1)
+            Circle()
+                .fill(toneColor)
+                .frame(width: 8, height: 8)
+                .padding(.top, 5)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(toast.title)
+                        .font(Theme.text(13, .semibold))
+                        .foregroundStyle(Theme.ink)
+                        .lineLimit(1)
+                    Text(toast.tag)
+                        .font(Theme.text(11, .medium))
+                        .foregroundStyle(toneColor)
+                }
                 Text(toast.body)
-                    .font(Brutal.mono(10))
-                    .foregroundStyle(Brutal.dim)
+                    .font(Theme.text(12))
+                    .foregroundStyle(Theme.secondary)
                     .lineLimit(2)
                 if toast.action != nil {
-                    Text("CLICK TO JUMP")
-                        .font(Brutal.label(9))
-                        .foregroundStyle(toneColor)
+                    Text("Click to jump")
+                        .font(Theme.text(11))
+                        .foregroundStyle(Theme.tertiary)
                         .padding(.top, 2)
                 }
             }
             Spacer(minLength: 0)
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(Brutal.ink)
-                    .frame(width: 20, height: 20)
-            }
-            .buttonStyle(.plain)
+            RemoveButton(isVisible: isHovering, action: onClose)
         }
         .padding(12)
-        .background(Brutal.background)
-        .overlay(Rectangle().strokeBorder(isHovering ? toneColor : Brutal.ink, lineWidth: Brutal.border))
+        .background(Theme.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.white.opacity(isHovering ? 0.16 : 0.1), lineWidth: 1))
+        .shadow(color: .black.opacity(0.35), radius: 10, y: 4)
+        .padding(.horizontal, 10)
         .contentShape(Rectangle())
         .onHover { isHovering = $0 }
         .onTapGesture(perform: onActivate)

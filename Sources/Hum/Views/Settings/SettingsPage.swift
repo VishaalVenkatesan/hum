@@ -13,7 +13,7 @@ struct SettingsPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
-                    BrutalHeader(title: "General")
+                    SectionHeader(title: "General")
                     VStack(spacing: 0) {
                         row(Toggle("Song in menu bar", isOn: $showTrack))
                         divider
@@ -21,18 +21,18 @@ struct SettingsPage: View {
                         divider
                         row(Toggle("Open at login", isOn: Binding(get: { launchAtLogin }, set: setLaunchAtLogin)))
                     }
-                    .brutalBox()
+                    .card()
                 }
 
                 WindowPlacementSection()
 
                 VStack(alignment: .leading, spacing: 8) {
-                    BrutalHeader(title: "On a call")
-                    BrutalSegmented(options: CallBehavior.allCases, selection: $callBehavior, title: \.shortTitle)
+                    SectionHeader(title: "On a call")
+                    SegmentedPicker(options: CallBehavior.allCases, selection: $callBehavior, title: \.shortTitle)
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    BrutalHeader(title: "Shortcuts")
+                    SectionHeader(title: "Shortcuts")
                     VStack(spacing: 0) {
                         row(Toggle("Keyboard shortcuts", isOn: $hotKeysEnabled))
                         if hotKeysEnabled {
@@ -40,23 +40,29 @@ struct SettingsPage: View {
                                 divider
                                 HStack {
                                     Text(hotKey.label)
-                                        .font(Brutal.mono(11))
+                                        .font(Theme.text(13))
                                     Spacer()
                                     Text("\(HotKey.modifierSymbols)\(hotKey.keyLabel)")
-                                        .font(Brutal.label(11))
-                                        .foregroundStyle(Brutal.dim)
+                                        .font(Theme.text(12, .medium))
+                                        .foregroundStyle(Theme.secondary)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(Theme.control, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                                 }
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
                             }
                         }
                     }
-                    .brutalBox()
+                    .card()
                 }
 
-                Button("Quit Hum") { NSApplication.shared.terminate(nil) }
-                    .buttonStyle(BrutalButtonStyle(kind: .danger))
-                    .keyboardShortcut("q")
+                HStack {
+                    Spacer()
+                    Button("Quit Hum") { NSApplication.shared.terminate(nil) }
+                        .buttonStyle(HumButtonStyle(kind: .danger))
+                        .keyboardShortcut("q")
+                }
             }
             .padding(12)
         }
@@ -66,13 +72,14 @@ struct SettingsPage: View {
     }
 
     private var divider: some View {
-        Rectangle().fill(Brutal.line).frame(height: Brutal.hairline)
+        CardDivider()
     }
 
     private func row(_ toggle: Toggle<Text>) -> some View {
         toggle
-            .toggleStyle(BrutalToggleStyle())
-            .padding(10)
+            .toggleStyle(HumToggleStyle())
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
     }
 
     private func setLaunchAtLogin(_ value: Bool) {

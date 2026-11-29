@@ -17,13 +17,14 @@ struct HeroScrubber: View {
                 GeometryReader { proxy in
                     let width = proxy.size.width
                     ZStack(alignment: .leading) {
-                        Rectangle().fill(Brutal.line)
-                        Rectangle().fill(Brutal.accent).frame(width: width * fraction)
+                        Capsule().fill(Theme.track)
+                        Capsule().fill(Theme.ink.opacity(0.85)).frame(width: width * fraction)
                         if let hoverFraction {
-                            Rectangle().fill(Brutal.ink.opacity(0.35)).frame(width: width * hoverFraction)
+                            Capsule().fill(Theme.ink.opacity(0.3)).frame(width: width * hoverFraction)
                         }
                     }
                     .frame(height: hoverFraction == nil ? 4 : 7)
+                    .clipShape(Capsule())
                     .frame(maxHeight: .infinity)
                     .contentShape(Rectangle())
                     .onContinuousHover { phase in
@@ -44,8 +45,8 @@ struct HeroScrubber: View {
                     Spacer()
                     Text("-" + TimeFormat.clock(max(duration - position, 0)))
                 }
-                .font(Brutal.mono(10))
-                .foregroundStyle(Brutal.dim)
+                .font(Theme.numeric(11))
+                .foregroundStyle(Theme.tertiary)
             }
         }
     }

@@ -78,46 +78,47 @@ private struct HUDView: View {
     let model: HUDModel
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 16) {
             Image(systemName: model.symbol)
-                .font(.system(size: 56, weight: .bold))
-                .foregroundStyle(Brutal.accent)
+                .font(.system(size: 48, weight: .regular))
+                .foregroundStyle(Theme.ink)
                 .contentTransition(.symbolEffect(.replace))
-                .frame(height: 80)
+                .frame(height: 72)
 
             if let title = model.title {
                 Text(title)
-                    .font(Brutal.label(12))
-                    .textCase(.uppercase)
+                    .font(Theme.text(13, .medium))
+                    .foregroundStyle(Theme.secondary)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
             }
 
             if let level = model.level {
-                LevelPips(level: level)
+                LevelBar(level: level)
             }
         }
-        .foregroundStyle(Brutal.ink)
         .padding(20)
-        .frame(width: 200, height: 200)
-        .brutalBox(fill: Brutal.background, stroke: Brutal.ink)
+        .frame(width: 190, height: 190)
+        .background(Theme.background.opacity(0.94), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
         .frame(width: 220, height: 220)
+        .environment(\.colorScheme, .dark)
     }
 }
 
-private struct LevelPips: View {
+private struct LevelBar: View {
     let level: Int
-    private static let count = 16
+
+    private var fraction: CGFloat { CGFloat(min(max(level, 0), 100)) / 100 }
 
     var body: some View {
-        let lit = Int((Double(level) / 100 * Double(Self.count)).rounded())
-        HStack(spacing: 2) {
-            ForEach(0..<Self.count, id: \.self) { index in
-                Rectangle()
-                    .fill(index < lit ? Brutal.accent : Brutal.line)
-                    .frame(width: 7, height: 6)
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Theme.track)
+                Capsule().fill(Theme.ink).frame(width: proxy.size.width * fraction)
             }
         }
-        .animation(.easeOut(duration: 0.12), value: lit)
+        .frame(width: 130, height: 6)
+        .animation(.easeOut(duration: 0.12), value: fraction)
     }
 }

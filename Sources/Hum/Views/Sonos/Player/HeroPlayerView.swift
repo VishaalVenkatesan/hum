@@ -18,7 +18,7 @@ struct HeroPlayerView: View {
                 Spacer()
                 SourceBadge(source: nowPlaying.source)
                 EqualizerBars(isAnimating: nowPlaying.state.isPlaying, barCount: 4)
-                    .foregroundStyle(nowPlaying.state.isPlaying ? Brutal.accent : Brutal.dim)
+                    .foregroundStyle(nowPlaying.state.isPlaying ? Theme.accent : Theme.tertiary)
             }
 
             HStack(spacing: 14) {
@@ -39,8 +39,8 @@ struct HeroPlayerView: View {
             }
         }
         .padding(14)
-        .foregroundStyle(Brutal.ink)
-        .brutalBox()
+        .foregroundStyle(Theme.ink)
+        .card()
         .animation(.easeOut(duration: 0.2), value: showLyrics)
         .task(id: nowPlaying.artURL) { await artwork.load(nowPlaying.artURL) }
         .task(id: lyricsTaskID) {
@@ -57,16 +57,16 @@ private struct TrackInfo: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(nowPlaying.title ?? "Nothing playing")
-                .font(Brutal.mono(15, .bold))
+                .font(Theme.text(15, .semibold))
                 .lineLimit(2)
             Text(nowPlaying.artist ?? fallback)
-                .font(Brutal.mono(12))
-                .foregroundStyle(Brutal.ink.opacity(0.8))
+                .font(Theme.text(13))
+                .foregroundStyle(Theme.secondary)
                 .lineLimit(1)
             if let album = nowPlaying.album {
                 Text(album)
-                    .font(Brutal.mono(10))
-                    .foregroundStyle(Brutal.dim)
+                    .font(Theme.text(12))
+                    .foregroundStyle(Theme.tertiary)
                     .lineLimit(1)
             }
         }
@@ -94,7 +94,7 @@ private struct ArtTile: View {
                     .font(.system(size: 26, weight: .medium))
                     .opacity(0.6)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Brutal.background)
+                    .background(Theme.control)
             }
         }
         .frame(width: 76, height: 76)
@@ -108,8 +108,9 @@ private struct ArtTile: View {
                 .transition(.opacity)
             }
         }
-        .clipped()
-        .overlay(Rectangle().strokeBorder(isPlaying ? Brutal.accent : Brutal.line, lineWidth: Brutal.border))
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
+        .shadow(color: .black.opacity(isPlaying ? 0.35 : 0), radius: 8, y: 3)
         .animation(.easeOut(duration: 0.15), value: isHovering)
         .onHover { isHovering = $0 }
         .onTapGesture {

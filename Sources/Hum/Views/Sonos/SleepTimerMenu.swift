@@ -31,24 +31,21 @@ struct SleepTimerMenu: View {
         .help("Sleep timer")
     }
 
-    @ViewBuilder
     private var label: some View {
-        if let endDate {
-            HStack(spacing: 4) {
-                Text("SLEEP")
+        HStack(spacing: 5) {
+            Image(systemName: "moon.fill")
+                .font(.system(size: 10))
+            if let endDate {
                 Text(timerInterval: Date()...max(endDate, Date()), countsDown: true)
+                    .monospacedDigit()
+            } else {
+                Text("Sleep")
             }
-            .font(Brutal.label(11))
-            .foregroundStyle(Brutal.background)
-            .padding(.horizontal, 10)
-            .frame(minHeight: 28)
-            .background(Brutal.accent)
-        } else {
-            Text("SLEEP")
-                .font(Brutal.label(11))
-                .padding(.horizontal, 10)
-                .frame(minHeight: 28)
-                .overlay(Rectangle().strokeBorder(Brutal.ink, lineWidth: Brutal.border))
         }
+        .font(Theme.text(12, .medium))
+        .foregroundStyle(endDate == nil ? Theme.ink : .white)
+        .padding(.horizontal, 10)
+        .frame(minHeight: 26)
+        .background(endDate == nil ? Theme.control : Theme.accent, in: RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous))
     }
 }
