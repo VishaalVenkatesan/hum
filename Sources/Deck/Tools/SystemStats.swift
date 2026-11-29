@@ -23,6 +23,11 @@ final class SystemStats {
     private(set) var battery: BatteryInfo?
     private(set) var uptime: TimeInterval = 0
 
+    var diskUsedFraction: Double {
+        guard diskTotal > 0 else { return 0 }
+        return 1 - Double(diskFree) / Double(diskTotal)
+    }
+
     @ObservationIgnored private var previousTicks: (busy: UInt64, total: UInt64)?
 
     func refresh() {

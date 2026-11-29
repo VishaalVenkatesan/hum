@@ -18,7 +18,7 @@ struct StatsSection: View {
                 MeterRow(
                     title: "Disk",
                     value: "\(Self.bytes(stats.diskFree)) free",
-                    fraction: 1 - Double(stats.diskFree) / Double(max(stats.diskTotal, 1))
+                    fraction: stats.diskUsedFraction
                 )
                 if let battery = stats.battery {
                     CardDivider()
